@@ -96,7 +96,8 @@
     "pinned": "In the session digest",
     "pinnedHint": "Every connected model reads the digest first, once per session. Preferences and profile memories are included unless unticked. Only confirmed memories are shown. Pin only what a model would get wrong without it, across many different tasks; search finds everything else.",
     "tierToOpenConfirm": "This memory leaves the vault. It becomes readable through the open listener, also from outside the LAN. Continue?",
-    "tooLong": "The text has {length} characters. A memory must be shorter than {max} characters. Shorten the text, or save it as a new memory so it is split into several memories."
+    "tooLong": "The text has {length} characters. A memory must be shorter than {max} characters. Shorten the text, or save it as a new memory so it is split into several memories.",
+    "kindAuto": "automatic"
   },
   "thought": {
     "edit": "Edit",
@@ -771,7 +772,8 @@
       "task": "Something still to do, with a concrete next step.",
       "idea": "A possible future change. Not decided.",
       "preference": "How the user wants things done. Goes into the session digest.",
-      "profile": "A fact about the user as a person. Goes into the session digest."
+      "profile": "A fact about the user as a person. Goes into the session digest.",
+      "none": "Leave title, summary, kind or topics blank and the metadata model fills them in. What you write yourself is kept."
     },
     "lifecycle": {
       "current": "True now. Search finds it.",

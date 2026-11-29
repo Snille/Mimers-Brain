@@ -6,6 +6,22 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-11-29 — 0.32.0: the model fills in what a hand-written memory leaves blank
+
+A memory written under **+ New memory** never reached the metadata model. The
+form always sends its fields, also the blank ones, and the server took any
+metadata as the writer's own. A blank summary was then cut from the text itself:
+the second paragraph, or the first, at most 500 characters.
+
+Now a blank field is no choice. When the title or the summary is blank, the
+server asks the metadata model, and every field the writer filled in still wins.
+Kind has a new first choice, "automatic", so the model can pick it too. The cost
+is one call to the metadata model per such memory. When no model is set up, or
+the call fails, the old fallback from the text stands. A new database test,
+`manual-metadata-db.test.mjs`, covers it.
+
+---
+
 ## 2026-11-29 — 0.31.2: one strip at the bottom of each memory
 
 Date, lifecycle status and GUID moved from the top right of a memory to the

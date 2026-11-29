@@ -60,7 +60,7 @@ flowchart LR
 | **MCP** | *Model Context Protocol.* The standard way a model calls tools. The brain offers tools such as `search_thoughts` and `capture_thought`. |
 | **Port / listener** | The brain answers on three doors. Which door you use decides what you can reach. 8790 reaches everything and must stay on the home network. 8791 reaches only open memories and is the one the internet may see. 8792 is 8791 without any tool that writes. |
 | **Secret gate** | Checks every text before anything else sees it. Text that looks like a password, token or key is refused. |
-| **Metadata model** | A language model that reads a new memory and proposes its title, summary, kind, project, topics, people and systems. |
+| **Metadata model** | A language model that reads a new memory and proposes its title, summary, kind, project, topics, people and systems. For a memory written by hand it runs when the title or the summary is left blank, and fills in only the fields left blank. |
 | **Embedding model** | A model that turns text into a **vector**: a long list of numbers that describes what the text means. Texts with similar meaning get similar vectors. |
 | **Database** | PostgreSQL with the pgvector add-on. One row per memory. It also keeps every change, so any version can be restored. |
 | **Nightly maintenance** | Once a day, a model compares pairs of similar memories and lists the ones that may contradict each other or are near copies. It changes nothing on its own. |

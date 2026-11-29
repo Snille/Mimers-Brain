@@ -60,7 +60,7 @@ flowchart LR
 | **MCP** | *Model Context Protocol.* Standardsättet för en modell att anropa verktyg. Hjärnan erbjuder verktyg som `search_thoughts` och `capture_thought`. |
 | **Port / lyssnare** | Hjärnan svarar på tre dörrar. Dörren du använder avgör vad du når. 8790 når allt och ska stanna på hemnätet. 8791 når bara öppna minnen och är den enda internet får se. 8792 är 8791 utan något verktyg som skriver. |
 | **Hemlighetsspärr** | Kontrollerar varje text innan något annat ser den. Text som ser ut som ett lösenord, en token eller en nyckel vägras. |
-| **Metadatamodell** | En språkmodell som läser ett nytt minne och föreslår titel, sammanfattning, sort, projekt, ämnen, personer och system. |
+| **Metadatamodell** | En språkmodell som läser ett nytt minne och föreslår titel, sammanfattning, sort, projekt, ämnen, personer och system. För ett minne skrivet för hand körs den när titel eller sammanfattning lämnas tom, och fyller bara i de fält som lämnats tomma. |
 | **Inbäddningsmodell** | En modell som gör text till en **vektor**: en lång lista tal som beskriver vad texten betyder. Texter med liknande betydelse får liknande vektorer. |
 | **Databas** | PostgreSQL med tillägget pgvector. En rad per minne. Den sparar också varje ändring, så varje version kan återställas. |
 | **Nattligt underhåll** | En gång per dygn jämför en modell par av liknande minnen och listar de som kanske säger emot varandra eller är nästan kopior. Det ändrar ingenting på egen hand. |

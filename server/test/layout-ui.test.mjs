@@ -34,3 +34,13 @@ test("the bottom strip shows date, lifecycle status and id after the buttons, in
       assert.ok(key.split(".").reduce((o, k) => o?.[k], messages), `${language}: ${key}`);
   }
 });
+
+// A memory written by hand used to skip the metadata model whenever the form
+// sent its (blank) fields, so its summary was cut from the text itself.
+test("blank fields from the web form are filled in by the metadata model", async () => {
+  const lib = await readFile(new URL("../lib.mjs", import.meta.url), "utf8");
+  const capture = lib.slice(lib.indexOf("export async function captureThought("));
+  assert.match(capture, /\(!filled\.title \|\| !filled\.summary\) \? await extractMetadata\(content, \{ quiet: true \}\)/);
+  assert.match(capture, /\.\.\.\(auto \|\| \{\}\), \.\.\.filled,/);
+  assert.match(html, /<option value="" data-i18n="editor\.kindAuto">/);
+});

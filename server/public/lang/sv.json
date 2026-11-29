@@ -96,7 +96,8 @@
     "pinned": "Med i startpaketet",
     "pinnedHint": "Alla anslutna modeller läser startpaketet först, en gång per session. Preferenser och profilminnen är med om du inte bockar ur dem. Bara bekräftade minnen visas. Fäst bara det som en modell skulle göra fel utan, i många olika uppgifter; allt annat hittas med sökning.",
     "tierToOpenConfirm": "Minnet lämnar valvet. Det blir läsbart via den öppna porten, även utanför LAN. Fortsätta?",
-    "tooLong": "Texten har {length} tecken. Ett minne måste vara kortare än {max} tecken. Korta texten, eller spara den som nytt minne så delas den upp i flera minnen."
+    "tooLong": "Texten har {length} tecken. Ett minne måste vara kortare än {max} tecken. Korta texten, eller spara den som nytt minne så delas den upp i flera minnen.",
+    "kindAuto": "automatisk"
   },
   "thought": {
     "edit": "Redigera",
@@ -771,7 +772,8 @@
       "task": "Något som återstår att göra, med ett konkret nästa steg.",
       "idea": "En möjlig framtida ändring. Inte beslutad.",
       "preference": "Hur användaren vill ha saker gjorda. Ingår i startpaketet.",
-      "profile": "Fakta om användaren som person. Ingår i startpaketet."
+      "profile": "Fakta om användaren som person. Ingår i startpaketet.",
+      "none": "Lämna titel, summering, typ eller ämnen tomma, så fyller metadatamodellen i dem. Det du själv skriver behålls."
     },
     "lifecycle": {
       "current": "Gäller nu. Sökningen hittar det.",

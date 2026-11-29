@@ -6,6 +6,22 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-11-29 — 0.32.0: modellen fyller i det ett handskrivet minne lämnar tomt
+
+Ett minne skrivet under **+ Nytt minne** nådde aldrig metadatamodellen. Formuläret
+skickar alltid sina fält, även de tomma, och servern tog all metadata som
+skribentens egen. En tom sammanfattning klipptes då ur själva texten: andra
+stycket, eller det första, högst 500 tecken.
+
+Nu är ett tomt fält inget val. När titel eller sammanfattning är tom frågar
+servern metadatamodellen, och varje fält som skribenten fyllt i vinner ändå.
+Typ har ett nytt första val, "automatisk", så att modellen kan välja den också.
+Det kostar ett anrop till metadatamodellen per sådant minne. Om ingen modell är
+inställd, eller anropet misslyckas, gäller den gamla reserven från texten. Ett
+nytt databastest, `manual-metadata-db.test.mjs`, täcker det.
+
+---
+
 ## 2026-11-29 — 0.31.2: en remsa längst ner på varje minne
 
 Datum, livscykelstatus och GUID flyttade från minnets övre högra hörn till

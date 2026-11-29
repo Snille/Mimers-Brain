@@ -216,8 +216,11 @@ export function projectRule(existing) {
 
 // The model proposes metadata, but memory-model.mjs owns the vocabulary and
 // validation. Free-form output is never written directly.
-export async function extractMetadata(text) {
-  if (!ai.roleReady("metadata")) return { topics: ["mimers-brain"], kind: "fact", type: "observation" };
+// With `quiet`, a missing or failing model gives null instead of the stock
+// fallback, for a caller that only fills in what a person left blank.
+export async function extractMetadata(text, { quiet = false } = {}) {
+  const fallback = () => (quiet ? null : { topics: ["mimers-brain"], kind: "fact", type: "observation" });
+  if (!ai.roleReady("metadata")) return fallback();
   const existingProjects = await knownProjects();
   const existingTopics = await knownTopics();
   // The model is told the language by name, because "the same language" alone
@@ -232,7 +235,7 @@ export async function extractMetadata(text) {
       `Your previous answer wrote "title" or "summary" in another language. Write both in ${language}.\n`);
     return ["title", "summary"].some((field) => differsInLanguage(second?.[field], text)) ? first : second;
   } catch {
-    return { topics: ["mimers-brain"], kind: "fact", type: "observation" };
+    return fallback();
   }
 }
 
@@ -791,13 +794,19 @@ export async function captureThought(tiers, content, {
   refuseSecrets(content, metadata, sourceRefs, artifactRefs);
   refuseOpenSecretRef(content, tier);
 
-  const auto = metadata ? null : await extractMetadata(content);
+  // A field left blank is no choice: an empty string or list from the web
+  // form must not hide what the model proposes. Without a title or a summary
+  // the model is asked, and every field the caller did fill in still wins.
+  const filled = Object.fromEntries(Object.entries(metadata || {}).filter(([, v]) =>
+    v != null && !(typeof v === "string" && !v.trim()) && !(Array.isArray(v) && !v.length)));
+  const auto = !metadata ? await extractMetadata(content)
+    : (!filled.title || !filled.summary) ? await extractMetadata(content, { quiet: true }) : null;
   // A caller-chosen title replaces only the extracted one. It is not a trust
   // field, and normaliseMeta still holds it to describesContent(), so a title
   // that names another memory falls back to a derived one like any other.
   const chosenTitle = String(title || "").trim();
   const proposed = {
-    ...(auto || {}), ...(metadata || {}), ...(chosenTitle ? { title: chosenTitle } : {}),
+    ...(auto || {}), ...filled, ...(chosenTitle ? { title: chosenTitle } : {}),
     lifecycle: metadata?.lifecycle || "current", source: "mimers-brain", origin,
     source_refs: [...new Set([...(metadata?.source_refs || []), ...sourceRefs])],
     artifact_refs: [...new Set([...(metadata?.artifact_refs || []), ...artifactRefs])],
