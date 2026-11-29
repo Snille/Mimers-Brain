@@ -18,7 +18,7 @@ test("the search box stays at the top of the list", () => {
 
 test("a memory's buttons are always shown, not only on hover", () => {
   assert.doesNotMatch(html, /\.card:hover \.actions/);
-  assert.match(html, /class="actions memory-actions"/);
+  assert.match(html, /<div class="memory-foot">\s*<div class="actions memory-actions">/);
 });
 
 test("values in the sortable sidebar lists can be pinned first", () => {
@@ -26,8 +26,8 @@ test("values in the sortable sidebar lists can be pinned first", () => {
   assert.match(html, /Number\(isPinned\(key, b\[0\]\)\) - Number\(isPinned\(key, a\[0\]\)\)/);
 });
 
-test("each card shows its lifecycle status under the id, in both languages", async () => {
-  assert.match(html, /<code class="guid">.*lifecycle-stamp/);
+test("the bottom strip shows date, lifecycle status and id after the buttons, in both languages", async () => {
+  assert.match(html, /<div class="stamp"><span>\$\{fmt\(t\.created_at\)\}<\/span><span class="lifecycle-stamp">.*<code class="guid">/);
   for (const language of ["en", "sv"]) {
     const messages = JSON.parse(await readFile(new URL(`../public/lang/${language}.json`, import.meta.url), "utf8"));
     for (const key of ["thought.lifecycleStatus", "filters.pin", "filters.unpin", "layout.resize", "memoryPolicy.copy"])

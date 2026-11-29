@@ -201,10 +201,15 @@
   .card.vault { border-left: 3px solid var(--warn); }
   .card.superseded { opacity: .72; border-left: 3px solid var(--muted); }
   .card .memory-title { margin: 0 0 4px; font-size: 16px; }
-  /* The id sits under the date: it is the handle a model fetches the memory by. */
-  .card .stamp { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+  /* Date, lifecycle status and id, in a row at the right of the bottom strip.
+     The id is the handle a model fetches the memory by. */
+  .card .stamp {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+    gap: 4px 0; margin-left: auto; font-size: 12px; color: var(--muted); text-align: right;
+  }
+  .card .stamp > * + *::before { content: "|"; margin: 0 8px; opacity: .5; }
   .card .guid { font-size: 11px; opacity: .8; user-select: all; word-break: break-all; }
-  .card .lifecycle-stamp { font-size: 11px; }
+  .card .lifecycle-stamp { font-size: 12px; }
   .card .lifecycle-stamp b { font-weight: 600; color: var(--ink); }
   .card .summary { color: var(--muted); margin-bottom: 10px; }
   .history-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -267,14 +272,15 @@
   .card .edit-label > textarea { font-size: 15px; display: block; margin-top: 4px; }
   .card .edit-label > input { display: block; margin-top: 4px; }
   .card .actions { margin-top: 10px; display: flex; gap: 8px; }
-  /* A memory's buttons are always there, in a strip of their own at the
-     bottom of the card, to the right. */
-  .card .memory-actions {
-    flex-wrap: wrap; justify-content: flex-end;
+  /* A strip of its own at the bottom of each memory: the buttons, always
+     there, on the left; date, lifecycle status and id on the right. */
+  .card .memory-foot {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
     margin: 12px -16px -14px; padding: 8px 16px;
     border-top: 1px solid var(--line); background: var(--panel-2);
     border-radius: 0 0 var(--radius) var(--radius);
   }
+  .card .memory-foot .actions { margin: 0; flex-wrap: wrap; }
   .card.awaiting { border-left: 3px solid var(--accent); }
   .review-bar { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
   .review-bar .sub { margin-bottom: 8px; }
@@ -868,7 +874,7 @@ function card(t) {
   ];
 
   el.innerHTML = `
-    <div class="meta">${tags}<span class="grow"></span><span class="stamp">${fmt(t.created_at)}<code class="guid">${esc(t.id)}</code><span class="lifecycle-stamp">${esc(tr("thought.lifecycleStatus"))} <b>${esc(m.lifecycle || "current")}</b></span></span></div>
+    <div class="meta">${tags}</div>
     ${m.title ? `<h3 class="memory-title">${esc(m.title)}</h3>` : ""}
     ${m.summary && m.summary !== m.title ? `<div class="summary">${esc(m.summary)}</div>` : ""}
     <div class="body">${esc(t.content)}</div>
@@ -882,12 +888,15 @@ function card(t) {
           `<button class="${action === "reject" ? "ghost danger" : "ghost"}" data-review="${action}" title="${esc(tr(`review.hints.${action}`))}">${esc(tr(`review.actions.${action}`))}</button>`).join("")}</div>
     </div>` : ""}
     <div class="change-log"></div>
-    <div class="actions memory-actions">
-      <button class="ghost small edit">${esc(tr("thought.edit"))}</button>
-      <button class="ghost small changes">${esc(tr("thought.changes"))}</button>
-      <button class="ghost small ref" title="${esc(tr("thought.copyRefHint"))}">${esc(tr("thought.copyRef"))}</button>
-      <button class="ghost small copy-id" title="${esc(tr("thought.copyIdHint"))}">${esc(tr("thought.copyId"))}</button>
-      <button class="ghost small danger del">${esc(tr("thought.delete"))}</button>
+    <div class="memory-foot">
+      <div class="actions memory-actions">
+        <button class="ghost small edit">${esc(tr("thought.edit"))}</button>
+        <button class="ghost small changes">${esc(tr("thought.changes"))}</button>
+        <button class="ghost small ref" title="${esc(tr("thought.copyRefHint"))}">${esc(tr("thought.copyRef"))}</button>
+        <button class="ghost small copy-id" title="${esc(tr("thought.copyIdHint"))}">${esc(tr("thought.copyId"))}</button>
+        <button class="ghost small danger del">${esc(tr("thought.delete"))}</button>
+      </div>
+      <div class="stamp"><span>${fmt(t.created_at)}</span><span class="lifecycle-stamp">${esc(tr("thought.lifecycleStatus"))} <b>${esc(m.lifecycle || "current")}</b></span><code class="guid">${esc(t.id)}</code></div>
     </div>`;
 
   wireStrip(el);

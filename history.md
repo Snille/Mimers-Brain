@@ -6,6 +6,14 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-11-29 — 0.31.2: one strip at the bottom of each memory
+
+Date, lifecycle status and GUID moved from the top right of a memory to the
+strip at its bottom. They sit in a row on the right, as "date | lifecycle status
+| GUID". The buttons moved to the left end of the same strip.
+
+---
+
 ## 2026-11-29 — 0.31.1: no gap above the search box
 
 When the list scrolled, a strip of the cards showed above the fixed search box.

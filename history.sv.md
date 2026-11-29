@@ -6,6 +6,14 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-11-29 — 0.31.2: en remsa längst ner på varje minne
+
+Datum, livscykelstatus och GUID flyttade från minnets övre högra hörn till
+remsan längst ner. De står i en rad till höger, som "datum | livscykelstatus |
+GUID". Knapparna flyttade till vänstra änden av samma remsa.
+
+---
+
 ## 2026-11-29 — 0.31.1: inget glapp ovanför sökrutan
 
 När listan rullades syntes en remsa av korten ovanför den fasta sökrutan.
