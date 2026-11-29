@@ -6,6 +6,15 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-11-29 — 0.31.1: no gap above the search box
+
+When the list scrolled, a strip of the cards showed above the fixed search box.
+The list section had top padding, and a sticky box stops inside that padding.
+The section now has no top padding, and the search box sits flush under the
+header.
+
+---
+
 ## 2026-11-29 — 0.31.0: a steadier memory list
 
 The header, the menus and the search box now stay at the top. The sidebar and

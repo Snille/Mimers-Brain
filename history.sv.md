@@ -6,6 +6,15 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-11-29 — 0.31.1: inget glapp ovanför sökrutan
+
+När listan rullades syntes en remsa av korten ovanför den fasta sökrutan.
+Listdelen hade utfyllnad upptill, och en fast (sticky) ruta stannar innanför den
+utfyllnaden. Listdelen har nu ingen utfyllnad upptill, och sökrutan ligger kant
+i kant under sidhuvudet.
+
+---
+
 ## 2026-11-29 — 0.31.0: en stadigare minneslista
 
 Sidhuvudet, menyerna och sökrutan stannar nu överst. Sidopanelen och listan med

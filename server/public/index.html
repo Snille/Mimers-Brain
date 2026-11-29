@@ -163,9 +163,12 @@
 
   section.content { padding: 18px 22px; }
   /* The search box and the chips in use stay at the top while the list scrolls. */
+  /* The list section has no top padding of its own: a sticky box stops at the
+     scroll container's padding, which left a gap with cards showing through. */
+  main > section.content { padding-top: 0; }
   .content-head {
     position: sticky; top: 0; z-index: 5; background: var(--bg);
-    margin: -18px -22px 16px; padding: 18px 22px 10px; border-bottom: 1px solid var(--line);
+    margin: 0 -22px 16px; padding: 18px 22px 10px; border-bottom: 1px solid var(--line);
   }
   .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .content-head #active-filters { margin: 10px 0 0; }
