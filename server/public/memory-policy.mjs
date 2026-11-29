@@ -2,6 +2,7 @@
 // every client, in two texts. The server side is memory-policy.mjs; the full
 // listener alone reads and changes it through /api/memory-policy.
 
+import { copy } from "./clipboard.mjs";
 import { t } from "./i18n.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
@@ -30,6 +31,7 @@ function draw(status = "") {
       ${field("short", 7)}
       <div class="actions model-actions">
         <button class="small" id="policy-save">${esc(t("memoryPolicy.save"))}</button>
+        <button class="ghost small" id="policy-copy" title="${esc(t("memoryPolicy.copyHint"))}">${esc(t("memoryPolicy.copy"))}</button>
         <button class="ghost small" id="policy-reset">${esc(t("memoryPolicy.reset"))}</button>
         <span class="sub" id="policy-status">${esc(status)}</span>
       </div>
@@ -60,6 +62,14 @@ function draw(status = "") {
     full: host.querySelector("#policy-full").value,
     short: host.querySelector("#policy-short").value,
   }, "memoryPolicy.saved");
+  // For a client that does not take MCP server instructions: paste the full
+  // policy into its own global instructions. This used to sit on Connect.
+  host.querySelector("#policy-copy").onclick = async (e) => {
+    const b = e.currentTarget;
+    const was = b.textContent;
+    b.textContent = (await copy(host.querySelector("#policy-full").value)) ? t("common.copied") : t("common.copyManual");
+    setTimeout(() => { b.textContent = was; }, 1400);
+  };
   host.querySelector("#policy-reset").onclick = () => {
     if (confirm(t("memoryPolicy.resetConfirm"))) save({ full: "", short: "" }, "memoryPolicy.restored");
   };

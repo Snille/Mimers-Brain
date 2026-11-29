@@ -64,8 +64,8 @@ This writes `[mcp_servers.mimers-brain]` to `~/.codex/config.toml`. The key stay
 out of the file: set `MIMERS_VALV_KEY` as a user environment variable and restart
 VS Code. The `codex` binary ships inside the extension
 (`~/.vscode/extensions/openai.chatgpt-*/bin/<platform>/codex`); check with
-`codex mcp list`. If Codex ignores server instructions, put the memory policy
-from the Connect page in `~/.codex/AGENTS.md`.
+`codex mcp list`. If Codex ignores server instructions, copy the full memory
+policy under **Settings → Memory policy** into `~/.codex/AGENTS.md`.
 
 ### Claude Desktop (chat)
 
@@ -158,8 +158,9 @@ A tool list means it works: 11 tools on the open port, 19 on 8790, 8 on 8792.
 ## How a model should use the memory
 
 Each client receives a short usage policy when it connects, and the full policy
-from `memory_digest`. The Connect page shows the policy for clients that ignore
-server instructions; paste it into their system or global instructions.
+from `memory_digest`. For clients that ignore server instructions, copy the full
+policy under **Settings → Memory policy** and paste it into their system or
+global instructions.
 
 The policy belongs to your instance. Edit both texts under **Settings → Memory
 policy** on the LAN address: name yourself, add rules or remove the ones you do
@@ -202,7 +203,7 @@ server" is useful.
 
 ## Editing in the web UI
 
-Hover a memory on **Memories** and choose **Edit** to change its text, title,
+On **Memories**, choose **Edit** in the strip at the bottom of a memory to change its text, title,
 summary, kind, lifecycle, task status, project, topics, people, systems, tier or
 verification date, to pin it into the start pack (`memory_digest`), to tick the
 contexts it belongs to, or to link media. Saving re-embeds the memory, since the

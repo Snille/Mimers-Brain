@@ -65,8 +65,8 @@ Det skriver `[mcp_servers.mimers-brain]` i `~/.codex/config.toml`. Nyckeln håll
 utanför filen: sätt `MIMERS_VALV_KEY` som användarvariabel och starta om VS Code.
 `codex` följer med tillägget
 (`~/.vscode/extensions/openai.chatgpt-*/bin/<plattform>/codex`); kontrollera med
-`codex mcp list`. Om Codex ignorerar serverinstruktionerna, lägg minnespolicyn
-från sidan Anslut i `~/.codex/AGENTS.md`.
+`codex mcp list`. Om Codex ignorerar serverinstruktionerna, kopiera hela
+minnespolicyn under **Inställningar → Minnespolicy** till `~/.codex/AGENTS.md`.
 
 ### Claude Desktop (chatten)
 
@@ -159,8 +159,9 @@ att proxyn skickar `/mcp` genom forward auth; det får den inte.
 ## Hur en modell ska använda minnet
 
 Varje klient får en kort användningspolicy när den ansluter, och hela policyn från
-`memory_digest`. Sidan Anslut visar policyn för klienter som ignorerar
-serverinstruktioner; klistra in den i deras system- eller globala instruktioner.
+`memory_digest`. För klienter som ignorerar serverinstruktioner: kopiera hela
+policyn under **Inställningar → Minnespolicy** och klistra in den i deras system-
+eller globala instruktioner.
 
 Policyn tillhör din instans. Redigera båda texterna under **Inställningar →
 Minnespolicy** på LAN-adressen: nämn dig själv vid namn, lägg till regler eller
@@ -205,7 +206,7 @@ servern" är användbart.
 
 ## Redigera i webbgränssnittet
 
-Håll muspekaren över ett minne under **Minnen** och välj **Redigera** för att
+Under **Minnen**, välj **Redigera** i remsan längst ner på ett minne för att
 ändra text, titel, sammanfattning, typ, livscykel, uppgiftsstatus, projekt,
 ämnen, personer, system, nivå eller verifieringsdatum, fästa det i
 startpaketet (`memory_digest`), bocka i vilka sammanhang det hör till, eller

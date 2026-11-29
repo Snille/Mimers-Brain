@@ -62,9 +62,12 @@ test("OpenAPI publishes the same policy globally and targeted guidance locally",
     assert.ok(tools.some((tool) => tool.name === name), `${name} missing`);
 });
 
-test("the connection UI copies the central policy and uses native OpenAPI for Open WebUI", async () => {
+// The policy is shown and copied only where it can be changed: Settings.
+test("the connection UI leaves the policy to Settings and uses native OpenAPI for Open WebUI", async () => {
   const source = await readFile(new URL("../public/connect.mjs", import.meta.url), "utf8");
-  assert.match(source, /cfg\.memoryPolicy/);
+  assert.doesNotMatch(source, /cfg\.memoryPolicy/);
+  const card = await readFile(new URL("../public/memory-policy.mjs", import.meta.url), "utf8");
+  assert.match(card, /policy-copy/);
   assert.match(source, /openapi\.json/);
   assert.doesNotMatch(source, /mcpo/i);
 });

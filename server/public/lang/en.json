@@ -57,7 +57,9 @@
       "alphaDesc": "Z–A"
     },
     "contexts": "Contexts",
-    "contextFull": "{name}: {omitted} do not fit (at most {limit} memories or 6,000 characters). They are marked \"does not fit\"."
+    "contextFull": "{name}: {omitted} do not fit (at most {limit} memories or 6,000 characters). They are marked \"does not fit\".",
+    "pin": "Pin to the top of this list",
+    "unpin": "Unpin"
   },
   "search": {
     "placeholder": "Search …",
@@ -127,7 +129,8 @@
       "metadata": "metadata",
       "tier": "tier"
     },
-    "reviewPrompt": "Waiting for your review. Choose how this memory may be used."
+    "reviewPrompt": "Waiting for your review. Choose how this memory may be used.",
+    "lifecycleStatus": "Lifecycle status:"
   },
   "ingest": {
     "title": "Review proposed memories",
@@ -435,12 +438,6 @@
   "connect": {
     "loading": "Loading …",
     "fetchError": "Could not load the connection details.",
-    "policy": {
-      "title": "The memory policy",
-      "description": "MCP clients get the short policy as server instructions when they connect, and the full policy from memory_digest at the start of each session. Paste the full text into the client's global or system instructions if it does not support MCP server instructions.",
-      "copyTitle": "Memory policy",
-      "note": "This is the policy of this instance. Change it under Settings → Memory policy."
-    },
     "addresses": {
       "title": "The three addresses",
       "description": "The vault is served only by the first address and stores sensitive context and SECRET_REF pointers. Raw passwords, tokens and keys must never be stored in either tier.",
@@ -487,7 +484,7 @@
       "description": "The editor opens the connection from your own machine, so the LAN address works and gives access to the full vault. The model answering does not affect <i>access</i>, but it does affect <i>content</i>: every vault row returned by a tool enters the context and is sent to the model provider on the next turn. Use the public address instead if that is not appropriate.",
       "environment": "Keep the key out of the config file",
       "note": "Set <code>MIMERS_VALV_KEY</code> as a user environment variable and restart the editor so the extension inherits it. The <code>codex</code> binary lives inside the extension and is not normally on PATH.",
-      "policyNote": "As a fallback, put the copied policy in <code>~/.codex/AGENTS.md</code>. Codex reads global AGENTS.md guidance at the start of each run."
+      "policyNote": "As a fallback, copy the full policy under Settings → Memory policy and put it in <code>~/.codex/AGENTS.md</code>. Codex reads global AGENTS.md guidance at the start of each run."
     },
     "claudeDesktop": {
       "title": "Claude Desktop — chat connector",
@@ -749,7 +746,7 @@
     "description": "The rules this brain gives every client: when to search, what to save and how. The defaults are general. Write your own to name yourself, add rules or remove rules you do not want. Clients that are already connected get the new text in their next session.",
     "placeholder": "{placeholder} is replaced with the length at which long text must go through preview_ingest.",
     "fullTitle": "Full policy",
-    "fullDescription": "Comes with memory_digest at the start of a session, in the OpenAPI spec, and on the Connect page.",
+    "fullDescription": "Comes with memory_digest at the start of a session, and in the OpenAPI spec. Copy it from here for a client that ignores server instructions.",
     "shortTitle": "Short policy",
     "shortDescription": "Sent to every MCP client when it connects. Keep it short: some clients cut server instructions at 2048 characters. Tell the client to call memory_digest, or it never sees the full policy.",
     "default": "default",
@@ -759,7 +756,9 @@
     "resetConfirm": "Replace both texts with the general defaults?",
     "saved": "Saved.",
     "restored": "The defaults are back.",
-    "fetchError": "Could not load the memory policy."
+    "fetchError": "Could not load the memory policy.",
+    "copy": "Copy full policy",
+    "copyHint": "For a client that does not take MCP server instructions: paste it into the client's global or system instructions."
   },
   "help": {
     "kind": {
@@ -872,5 +871,8 @@
     "tagHint_unused": "In the context {name}, but not in its start pack. The memory is not current, not confirmed, or evidence only.",
     "tag_full": "does not fit",
     "tag_unused": "not used"
+  },
+  "layout": {
+    "resize": "Drag to resize the sidebar"
   }
 }

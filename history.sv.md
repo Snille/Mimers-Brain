@@ -6,6 +6,29 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-11-29 — 0.31.0: en stadigare minneslista
+
+Sidhuvudet, menyerna och sökrutan stannar nu överst. Sidopanelen och listan med
+minnen rullar var för sig, och stapeln mellan dem kan dras för att göra
+sidopanelen bredare eller smalare. Varje webbläsare minns bredden. Ett
+dubbelklick på stapeln ger tillbaka standardbredden.
+
+Pilarna som fäller ihop listorna i sidopanelen är större, så det syns tydligt åt
+vilket håll de pekar. Ett värde i en sorterbar lista (typ, livscykel, uppgifter,
+projekt, ämnen, personer, system) kan fästas med 📌. Det ligger då först i sin
+lista och göms aldrig bakom "Visa fler". Varje webbläsare minns vad som är fäst.
+
+Knapparna på ett minne (Redigera, Ändringar, Kopiera referens, Kopiera GUID,
+Radera) syntes bara när muspekaren var över minnet. Nu syns de alltid, i en
+remsa längst ner till höger på kortet. Under GUID:en visar varje kort nu sin
+livscykelstatus.
+
+Minnespolicyn finns inte längre på Anslut. Den visas bara under Inställningar →
+Minnespolicy, där den kan ändras, och en ny knapp där kopierar hela texten till
+en klient som ignorerar serverinstruktioner.
+
+---
+
 ## 2026-11-26 — 0.30.3: lagade beroenden, verktygsannoteringar och MIT-licens
 
 M8ven, en katalog som granskar MCP-servrar, gav Mimers Brain betyget D. Den hittade

@@ -124,18 +124,6 @@ function keyCard() {
     </div>`;
 }
 
-function policyCard() {
-  return `
-    <div class="card">
-      <h3>${esc(t("connect.policy.title"))}</h3>
-      <p class="sub">${t("connect.policy.description")}</p>
-      ${block(t("connect.policy.copyTitle"), () => cfg.memoryPolicy, {
-        lang: "text",
-        note: t("connect.policy.note"),
-      })}
-    </div>`;
-}
-
 function clientCards() {
   const lan = cfg.lanUrl || "http://<LAN-IP>:8790";
   const pub = cfg.publicUrl || t("connect.addresses.publicPlaceholder");
@@ -241,7 +229,8 @@ function clientCards() {
 
 function draw() {
   // The Models card moved to the Settings view; see settings.mjs.
-  root.innerHTML = addresses() + policyCard() + keyCard() + clientCards();
+  // The memory policy is shown, copied and changed under Settings -> Memory policy.
+  root.innerHTML = addresses() + keyCard() + clientCards();
 
   root.querySelector("#reveal").onclick = () => { reveal = !reveal; draw(); };
 

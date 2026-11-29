@@ -57,7 +57,9 @@
       "alphaDesc": "Ö–A"
     },
     "contexts": "Sammanhang",
-    "contextFull": "{name}: {omitted} får inte plats (högst {limit} minnen eller 6 000 tecken). De är märkta \"får inte plats\"."
+    "contextFull": "{name}: {omitted} får inte plats (högst {limit} minnen eller 6 000 tecken). De är märkta \"får inte plats\".",
+    "pin": "Fäst överst i listan",
+    "unpin": "Lossa"
   },
   "search": {
     "placeholder": "Sök …",
@@ -127,7 +129,8 @@
       "metadata": "metadata",
       "tier": "nivå"
     },
-    "reviewPrompt": "Väntar på din granskning. Välj hur minnet får användas."
+    "reviewPrompt": "Väntar på din granskning. Välj hur minnet får användas.",
+    "lifecycleStatus": "Livscykelstatus:"
   },
   "ingest": {
     "title": "Granska föreslagna minnen",
@@ -435,12 +438,6 @@
   "connect": {
     "loading": "Hämtar …",
     "fetchError": "Kunde inte hämta anslutningsuppgifterna.",
-    "policy": {
-      "title": "Minnespolicyn",
-      "description": "MCP-klienter får den korta policyn som serverinstruktioner när de ansluter, och hela policyn från memory_digest när sessionen startar. Klistra in hela texten i klientens globala instruktioner eller systeminstruktioner om den inte stöder MCP-serverinstruktioner.",
-      "copyTitle": "Minnespolicy",
-      "note": "Det här är policyn för den här instansen. Ändra den under Inställningar → Minnespolicy."
-    },
     "addresses": {
       "title": "De tre adresserna",
       "description": "Valvet serveras bara av den första adressen och lagrar känslig kontext och SECRET_REF-pekare. Råa lösenord, tokens och nycklar får aldrig sparas på någon nivå.",
@@ -487,7 +484,7 @@
       "description": "Editorn öppnar anslutningen från din egen maskin, så LAN-adressen fungerar och du får hela valvet. Vilken modell som svarar spelar ingen roll för <i>åtkomsten</i> — men det spelar roll för <i>innehållet</i>: varje valvrad ett verktyg returnerar hamnar i kontexten och skickas vidare till modelleverantören i nästa tur. Peka på den publika adressen i stället om det inte är lämpligt.",
       "environment": "Nyckeln stannar utanför configfilen",
       "note": "Sätt <code>MIMERS_VALV_KEY</code> som användarvariabel och starta om editorn, annars ärver inte extension-värden den. <code>codex</code>-binären ligger inne i tillägget, inte på PATH.",
-      "policyNote": "Som reserv kan du lägga den kopierade policyn i <code>~/.codex/AGENTS.md</code>. Codex läser globala AGENTS.md-instruktioner i början av varje körning."
+      "policyNote": "Som reserv kan du kopiera hela policyn under Inställningar → Minnespolicy och lägga den i <code>~/.codex/AGENTS.md</code>. Codex läser globala AGENTS.md-instruktioner i början av varje körning."
     },
     "claudeDesktop": {
       "title": "Claude Desktop — chattsidan (connector)",
@@ -749,7 +746,7 @@
     "description": "Reglerna som den här hjärnan ger varje klient: när den ska söka, vad den ska spara och hur. Standardtexten är allmän. Skriv en egen för att nämna dig själv vid namn, lägga till regler eller ta bort regler du inte vill ha. Klienter som redan är anslutna får den nya texten i nästa session.",
     "placeholder": "{placeholder} byts mot längden där lång text måste gå via preview_ingest.",
     "fullTitle": "Hela policyn",
-    "fullDescription": "Kommer med memory_digest när sessionen startar, i OpenAPI-specen och på sidan Anslut.",
+    "fullDescription": "Kommer med memory_digest när sessionen startar, och i OpenAPI-specen. Kopiera den härifrån till en klient som ignorerar serverinstruktioner.",
     "shortTitle": "Kort policy",
     "shortDescription": "Skickas till varje MCP-klient när den ansluter. Håll den kort: vissa klienter klipper serverinstruktioner vid 2048 tecken. Säg åt klienten att anropa memory_digest, annars ser den aldrig hela policyn.",
     "default": "standard",
@@ -759,7 +756,9 @@
     "resetConfirm": "Byta båda texterna mot den allmänna standardtexten?",
     "saved": "Sparat.",
     "restored": "Standardtexten är tillbaka.",
-    "fetchError": "Kunde inte hämta minnespolicyn."
+    "fetchError": "Kunde inte hämta minnespolicyn.",
+    "copy": "Kopiera hela policyn",
+    "copyHint": "För en klient som inte tar emot MCP-serverinstruktioner: klistra in den i klientens globala instruktioner eller systeminstruktioner."
   },
   "help": {
     "kind": {
@@ -872,5 +871,8 @@
     "tagHint_unused": "I sammanhanget {name}, men inte med i startpaketet. Minnet är inte aktuellt, inte bekräftat eller bara ett belägg.",
     "tag_full": "får inte plats",
     "tag_unused": "används inte"
+  },
+  "layout": {
+    "resize": "Dra för att ändra sidopanelens bredd"
   }
 }

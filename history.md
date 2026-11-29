@@ -6,6 +6,28 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-11-29 — 0.31.0: a steadier memory list
+
+The header, the menus and the search box now stay at the top. The sidebar and
+the list of memories scroll apart, and the bar between them can be dragged to
+make the sidebar wider or narrower. Each browser keeps the width. A double click
+on the bar brings back the default.
+
+The arrows that fold the sidebar lists are bigger, so it is easy to see which
+way they point. A value in a sortable list (kind, lifecycle, tasks, projects,
+topics, people, systems) can be pinned with 📌. It then stays first in its list
+and is never hidden behind "Show more". Each browser keeps its pins.
+
+A memory's buttons (Edit, Changes, Copy reference, Copy GUID, Delete) were only
+shown on hover. They are now always shown, in a strip at the bottom right of the
+card. Under the GUID, each card now shows its lifecycle status.
+
+The memory policy is no longer on Connect. It is shown only under Settings →
+Memory policy, where it can be changed, and a new button there copies the full
+text for a client that ignores server instructions.
+
+---
+
 ## 2026-11-26 — 0.30.3: patched dependencies, tool annotations and an MIT licence
 
 M8ven, a directory that checks MCP servers, gave Mimers Brain grade D. It found

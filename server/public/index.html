@@ -55,13 +55,17 @@
     }
   }
   * { box-sizing: border-box; }
+  /* The page is one screen high: the header stays at the top, and the sidebar
+     and the list under it scroll each on their own. */
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
   }
   header {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: none;
     padding: 14px 22px; border-bottom: 1px solid var(--line); background: var(--panel);
+    position: relative; z-index: 10;
   }
   .logo {
     width: 36px; height: 36px; flex: none; display: block;
@@ -72,10 +76,26 @@
   h1 span { color: var(--accent-text); }
   .sub { color: var(--muted); font-size: 13px; }
   .grow { flex: 1; }
-  main { display: grid; grid-template-columns: 250px 1fr; gap: 0; min-height: calc(100vh - 62px); }
-  @media (max-width: 820px) { main { grid-template-columns: 1fr; } aside { border-right: none !important; } }
+  /* --aside-w is set by dragging the bar between the two parts (see the resizer
+     script) and kept per browser. */
+  main { display: grid; grid-template-columns: var(--aside-w, 250px) 6px minmax(0, 1fr); gap: 0; flex: 1; min-height: 0; }
+  main > aside, main > section.content { overflow: auto; min-height: 0; }
+  .resizer { cursor: col-resize; background: var(--panel); border-right: 1px solid var(--line); touch-action: none; }
+  .resizer:hover, .resizer:focus-visible, .resizer.dragging { background: var(--accent-dim); outline: none; }
+  body.resizing { cursor: col-resize; user-select: none; }
+  .page.on { flex: 1; min-height: 0; overflow: auto; }
+  /* A narrow screen has no room for two parts: one column, the page scrolls as
+     a whole, and the header sticks to the top. */
+  @media (max-width: 820px) {
+    body { height: auto; display: block; overflow: visible; }
+    header { position: sticky; top: 0; }
+    main { grid-template-columns: 1fr; }
+    main > aside, main > section.content, .page.on { overflow: visible; }
+    .resizer { display: none; }
+    aside { border-right: none !important; }
+  }
 
-  aside { border-right: 1px solid var(--line); padding: 18px; background: var(--panel); }
+  aside { padding: 18px; background: var(--panel); }
   aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0; }
   .facet-head { display: flex; align-items: center; gap: 6px; margin: 20px 0 8px; }
   .facet:first-child .facet-head { margin-top: 0; }
@@ -85,8 +105,12 @@
   }
   .facet-toggle:hover { filter: none; color: var(--ink); }
   .facet-toggle:hover h2 { color: var(--ink); }
-  .facet-toggle::before { content: "▾"; font-size: 11px; width: 10px; }
-  .facet.folded .facet-toggle::before { content: "▸"; }
+  /* One arrow, turned: down when the list is open, right when it is folded. */
+  .facet-toggle::before {
+    content: "▼"; font-size: 13px; width: 16px; flex: none; text-align: center;
+    color: var(--ink); transition: transform .15s;
+  }
+  .facet.folded .facet-toggle::before { transform: rotate(-90deg); }
   /* A list with a chip in use: a dot after its heading, seen also when folded. */
   .facet.has-choice h2 { color: var(--accent); }
   .facet.has-choice h2::after { content: " ●"; font-size: 9px; vertical-align: middle; }
@@ -122,11 +146,29 @@
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .chip b { color: var(--muted); font-weight: 500; }
   .chip.on b { color: var(--on-accent); opacity: .7; }
+  /* A chip and its pin. A pinned value stays first in its list and is never
+     hidden behind "Show more"; the pin shows on hover, or always once pinned. */
+  .chip-wrap { display: inline-flex; align-items: center; margin: 0 5px 5px 0; }
+  .chip-wrap .chip { margin: 0; }
+  .chip-pin {
+    background: none; border: 0; padding: 0 2px 0 3px; font-size: 12px; line-height: 1;
+    cursor: pointer; opacity: 0; filter: grayscale(1);
+  }
+  .chip-wrap:hover .chip-pin, .chip-pin:focus-visible { opacity: .55; }
+  .chip-pin:hover { opacity: 1 !important; filter: none; }
+  .chip-wrap.pinned .chip-pin { opacity: 1; filter: none; }
+  .chip-wrap.pinned .chip { border-color: var(--accent-dim); }
   .facet-more { display: block; background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
   .facet-more:hover { text-decoration: underline; }
 
   section.content { padding: 18px 22px; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  /* The search box and the chips in use stay at the top while the list scrolls. */
+  .content-head {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    margin: -18px -22px 16px; padding: 18px 22px 10px; border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .content-head #active-filters { margin: 10px 0 0; }
   input[type=search], input[type=text], textarea, select {
     background: var(--panel); border: 1px solid var(--line); color: var(--ink);
     border-radius: var(--radius); padding: 9px 12px; font: inherit; outline: none;
@@ -159,6 +201,8 @@
   /* The id sits under the date: it is the handle a model fetches the memory by. */
   .card .stamp { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
   .card .guid { font-size: 11px; opacity: .8; user-select: all; word-break: break-all; }
+  .card .lifecycle-stamp { font-size: 11px; }
+  .card .lifecycle-stamp b { font-weight: 600; color: var(--ink); }
   .card .summary { color: var(--muted); margin-bottom: 10px; }
   .history-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .card .body { white-space: pre-wrap; word-break: break-word; }
@@ -219,8 +263,15 @@
   .card .edit-label { margin: 0 0 4px; }
   .card .edit-label > textarea { font-size: 15px; display: block; margin-top: 4px; }
   .card .edit-label > input { display: block; margin-top: 4px; }
-  .card .actions { margin-top: 10px; display: none; gap: 8px; }
-  .card:hover .actions, .card.editing .actions { display: flex; }
+  .card .actions { margin-top: 10px; display: flex; gap: 8px; }
+  /* A memory's buttons are always there, in a strip of their own at the
+     bottom of the card, to the right. */
+  .card .memory-actions {
+    flex-wrap: wrap; justify-content: flex-end;
+    margin: 12px -16px -14px; padding: 8px 16px;
+    border-top: 1px solid var(--line); background: var(--panel-2);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
   .card.awaiting { border-left: 3px solid var(--accent); }
   .review-bar { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
   .review-bar .sub { margin-bottom: 8px; }
@@ -421,17 +472,21 @@
     <div class="facet" data-facet="system" data-sortable><div class="facet-head"><h2 data-i18n="filters.systems">Systems</h2></div>
       <div class="facet-body"><div id="f-systems"></div></div></div>
   </aside>
+  <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" tabindex="0"
+    data-i18n-aria-label="layout.resize" aria-label="Drag to resize the sidebar"></div>
 
   <section class="content">
-    <div class="bar">
-      <input type="search" id="q" placeholder="Search …" data-i18n-placeholder="search.placeholder" autocomplete="off" />
-      <select id="mode">
-        <option value="text" data-i18n="search.text">Text search</option>
-        <option value="semantic" data-i18n="search.semantic">Semantic</option>
-      </select>
-      <button class="ghost" id="clear" data-i18n="search.clear">Clear</button>
+    <div class="content-head">
+      <div class="bar">
+        <input type="search" id="q" placeholder="Search …" data-i18n-placeholder="search.placeholder" autocomplete="off" />
+        <select id="mode">
+          <option value="text" data-i18n="search.text">Text search</option>
+          <option value="semantic" data-i18n="search.semantic">Semantic</option>
+        </select>
+        <button class="ghost" id="clear" data-i18n="search.clear">Clear</button>
+      </div>
+      <div id="active-filters" hidden></div>
     </div>
-    <div id="active-filters" hidden></div>
     <div id="error"></div>
     <div id="list"></div>
   </section>
@@ -552,6 +607,19 @@ const SORTS = ["countDesc", "countAsc", "alphaAsc", "alphaDesc"];
 let facetSort = {};
 try { facetSort = JSON.parse(localStorage.getItem(SORT_KEY) || "{}") || {}; } catch { /* storage unavailable */ }
 
+// Values the reader pinned in a sidebar list, per browser: first in the list,
+// in the order the list is sorted, and never hidden behind "Show more".
+const PIN_KEY = "mimers-facet-pinned";
+let facetPins = {};
+try { facetPins = JSON.parse(localStorage.getItem(PIN_KEY) || "{}") || {}; } catch { /* storage unavailable */ }
+const isPinned = (key, name) => (facetPins[key] || []).includes(name);
+function togglePin(key, name) {
+  const now = facetPins[key] || [];
+  const next = now.includes(name) ? now.filter((v) => v !== name) : [...now, name];
+  if (next.length) facetPins[key] = next; else delete facetPins[key];
+  try { localStorage.setItem(PIN_KEY, JSON.stringify(facetPins)); } catch { /* storage unavailable */ }
+}
+
 function sortEntries(entries, key, label) {
   const mode = SORTS.includes(facetSort[key]) ? facetSort[key] : "countDesc";
   const alpha = (a, b) => String(label(a[0])).localeCompare(String(label(b[0])), currentLanguage(), { sensitivity: "base" });
@@ -560,7 +628,8 @@ function sortEntries(entries, key, label) {
   if (mode === "countAsc") sorted.sort((a, b) => a[1] - b[1] || alpha(a, b));
   if (mode === "alphaAsc") sorted.sort(alpha);
   if (mode === "alphaDesc") sorted.sort((a, b) => alpha(b, a));
-  return sorted;
+  // Pinned first; the sort is stable, so each part keeps the order chosen.
+  return sorted.sort((a, b) => Number(isPinned(key, b[0])) - Number(isPinned(key, a[0])));
 }
 
 for (const facet of document.querySelectorAll(".facet[data-sortable]")) {
@@ -606,6 +675,47 @@ for (const facet of document.querySelectorAll(".facet")) {
   apply();
 }
 
+// The bar between the sidebar and the list: drag it, or use the arrow keys, to
+// change how wide the sidebar is. A double click puts it back. Kept per browser.
+const ASIDE_KEY = "mimers-aside-width";
+const ASIDE_MIN = 180, ASIDE_MAX = 640, ASIDE_DEFAULT = 250;
+{
+  const main = $("#view-thoughts");
+  const bar = $("#resizer");
+  const setWidth = (px, keep = true) => {
+    const w = Math.round(Math.min(ASIDE_MAX, Math.max(ASIDE_MIN, px)));
+    main.style.setProperty("--aside-w", `${w}px`);
+    bar.setAttribute("aria-valuenow", String(w));
+    if (keep) try { localStorage.setItem(ASIDE_KEY, String(w)); } catch { /* storage unavailable */ }
+  };
+  bar.setAttribute("aria-valuemin", String(ASIDE_MIN));
+  bar.setAttribute("aria-valuemax", String(ASIDE_MAX));
+  let saved = NaN;
+  try { saved = Number(localStorage.getItem(ASIDE_KEY)); } catch { /* storage unavailable */ }
+  setWidth(Number.isFinite(saved) && saved > 0 ? saved : ASIDE_DEFAULT, false);
+  bar.onpointerdown = (e) => {
+    e.preventDefault();
+    try { bar.setPointerCapture(e.pointerId); } catch { /* no capture: the drag still works over the bar */ }
+    bar.classList.add("dragging");
+    document.body.classList.add("resizing");
+    const left = main.getBoundingClientRect().left;
+    bar.onpointermove = (ev) => setWidth(ev.clientX - left);
+    bar.onpointerup = bar.onpointercancel = () => {
+      bar.onpointermove = bar.onpointerup = bar.onpointercancel = null;
+      bar.classList.remove("dragging");
+      document.body.classList.remove("resizing");
+    };
+  };
+  bar.onkeydown = (e) => {
+    const now = Number(bar.getAttribute("aria-valuenow"));
+    if (e.key === "ArrowLeft") setWidth(now - 20);
+    else if (e.key === "ArrowRight") setWidth(now + 20);
+    else return;
+    e.preventDefault();
+  };
+  bar.ondblclick = () => setWidth(ASIDE_DEFAULT);
+}
+
 // What each choice means, for Kind, Lifecycle, Task status and Tier: on the
 // sidebar chips as a tooltip, and under each drop-down as a line that follows
 // the value chosen.
@@ -632,6 +742,8 @@ function withHelp(select, group) {
 // The chip in use is always shown. Open lists stay open until the page reloads.
 const FACET_SHOWN = 20;
 const facetOpen = new Set();
+// The lists whose values can be pinned: the ones that can also be sorted.
+const PINNABLE = new Set([...document.querySelectorAll(".facet[data-sortable]")].map((f) => f.dataset.facet));
 
 // Several chips can be on in one group. Lifecycle, kind, task status and project
 // show memories with any of them (a memory has one project); topics, people and
@@ -653,7 +765,10 @@ function chips(container, entries, key, label = (name) => name, shown = (name, c
   const el = $(container);
   el.innerHTML = "";
   const sorted = sortEntries(entries, key, label);
-  const cut = facetOpen.has(key) ? sorted : sorted.filter(([name], i) => i < limit || chosen(key).includes(name));
+  const pinnedCount = sorted.filter(([name]) => isPinned(key, name)).length;
+  const cut = facetOpen.has(key) ? sorted
+    : sorted.filter(([name], i) => i < limit + pinnedCount || chosen(key).includes(name));
+  const pinnable = PINNABLE.has(key);
   for (const [name, count] of cut) {
     const b = document.createElement("button");
     b.className = "chip" + (chosen(key).includes(name) ? " on" : "");
@@ -663,9 +778,25 @@ function chips(container, entries, key, label = (name) => name, shown = (name, c
       toggleFilter(key, name);
       refresh();
     };
-    el.appendChild(b);
+    if (!pinnable) { el.appendChild(b); continue; }
+    const wrap = document.createElement("span");
+    const pinned = isPinned(key, name);
+    wrap.className = "chip-wrap" + (pinned ? " pinned" : "");
+    const pin = document.createElement("button");
+    pin.type = "button";
+    pin.className = "chip-pin";
+    pin.textContent = "📌";
+    pin.title = tr(pinned ? "filters.unpin" : "filters.pin");
+    pin.setAttribute("aria-label", pin.title);
+    pin.setAttribute("aria-pressed", String(pinned));
+    pin.onclick = () => {
+      togglePin(key, name);
+      chips(container, entries, key, label, shown, limit);
+    };
+    wrap.append(b, pin);
+    el.appendChild(wrap);
   }
-  if (sorted.length > limit) {
+  if (sorted.length > limit + pinnedCount) {
     const more = document.createElement("button");
     more.type = "button";
     more.className = "facet-more";
@@ -734,7 +865,7 @@ function card(t) {
   ];
 
   el.innerHTML = `
-    <div class="meta">${tags}<span class="grow"></span><span class="stamp">${fmt(t.created_at)}<code class="guid">${esc(t.id)}</code></span></div>
+    <div class="meta">${tags}<span class="grow"></span><span class="stamp">${fmt(t.created_at)}<code class="guid">${esc(t.id)}</code><span class="lifecycle-stamp">${esc(tr("thought.lifecycleStatus"))} <b>${esc(m.lifecycle || "current")}</b></span></span></div>
     ${m.title ? `<h3 class="memory-title">${esc(m.title)}</h3>` : ""}
     ${m.summary && m.summary !== m.title ? `<div class="summary">${esc(m.summary)}</div>` : ""}
     <div class="body">${esc(t.content)}</div>
@@ -747,14 +878,14 @@ function card(t) {
         .filter((action) => !(m.review_status === "stale" && action === "stale")).map((action) =>
           `<button class="${action === "reject" ? "ghost danger" : "ghost"}" data-review="${action}" title="${esc(tr(`review.hints.${action}`))}">${esc(tr(`review.actions.${action}`))}</button>`).join("")}</div>
     </div>` : ""}
-    <div class="actions">
-      <button class="ghost edit">${esc(tr("thought.edit"))}</button>
-      <button class="ghost changes">${esc(tr("thought.changes"))}</button>
-      <button class="ghost ref" title="${esc(tr("thought.copyRefHint"))}">${esc(tr("thought.copyRef"))}</button>
-      <button class="ghost copy-id" title="${esc(tr("thought.copyIdHint"))}">${esc(tr("thought.copyId"))}</button>
-      <button class="ghost danger del">${esc(tr("thought.delete"))}</button>
-    </div>
-    <div class="change-log"></div>`;
+    <div class="change-log"></div>
+    <div class="actions memory-actions">
+      <button class="ghost small edit">${esc(tr("thought.edit"))}</button>
+      <button class="ghost small changes">${esc(tr("thought.changes"))}</button>
+      <button class="ghost small ref" title="${esc(tr("thought.copyRefHint"))}">${esc(tr("thought.copyRef"))}</button>
+      <button class="ghost small copy-id" title="${esc(tr("thought.copyIdHint"))}">${esc(tr("thought.copyId"))}</button>
+      <button class="ghost small danger del">${esc(tr("thought.delete"))}</button>
+    </div>`;
 
   wireStrip(el);
 
@@ -881,12 +1012,13 @@ function card(t) {
     const acts = el.querySelector(".actions");
     acts.innerHTML = "";
     const save = document.createElement("button");
+    save.className = "small";
     save.textContent = tr("editor.save");
     const cancel = document.createElement("button");
-    cancel.className = "ghost";
+    cancel.className = "ghost small";
     cancel.textContent = tr("editor.cancel");
     const idButton = document.createElement("button");
-    idButton.className = "ghost";
+    idButton.className = "ghost small";
     idButton.title = tr("thought.copyIdHint");
     idButton.textContent = tr("thought.copyId");
     idButton.onclick = copyId;
