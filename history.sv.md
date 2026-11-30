@@ -6,6 +6,19 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-11-30 — 0.33.1: kitets hjärn-favicon, och en valv-tagg som de andra
+
+Flikikonen är nu WebUI Kits favicon för Mimers Brain: Lucides hjärna på den
+gröna accentplattan, som `favicon.svg`, `favicon.ico` och
+`apple-touch-icon.png`, gjord av kitets `tools/build_favicons.py`. De gamla
+`icon-32.png` och `icon-512.png` är borta; `icon-180.png` finns kvar som loggan
+i sidhuvudet. Valv-taggen var fet och såg större ut än taggarna bredvid; nu har
+den samma vikt. Kitkopian är 0.4.0 med två rättningar: ett element som är
+markerat `hidden` döljs alltid, även en knapp, och texten vid en kryssruta står
+på en rad. `webui-kit.test.mjs` kontrollerar också favicon-länkarna.
+
+---
+
 ## 2026-11-30 — 0.33.0: webbgränssnittet använder Snilles WebUI Kit
 
 Webbgränssnittet tar nu sina färger, storlekar, knappar och fält från Snilles

@@ -19,9 +19,10 @@
     }
   } catch { /* storage unavailable: the defaults stand */ }
 </script>
-<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
-<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+<!-- Favicons from Snille's WebUI Kit (favicons/mimers-brain): the brain on the accent plate. -->
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <!-- Snille's WebUI Kit: tokens, base styles and components. The rules below
      are what Mimers Brain adds or lays out differently. -->
 <link rel="stylesheet" href="/kit/snille.css" />
@@ -150,7 +151,7 @@
   .tag { background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; }
   .tag.type { color: var(--accent-text); border-color: var(--accent-dim); }
   .tag.sim { color: var(--ok); border-color: var(--ok); }
-  .tag.vault { color: var(--warn); border-color: var(--warn); font-weight: 600; }
+  .tag.vault { color: var(--warn); border-color: var(--warn); }
   .card.vault { border-left: 3px solid var(--warn); }
   .card.superseded { opacity: .72; border-left: 3px solid var(--muted); }
   .card .memory-title { margin: 0 0 4px; font-size: 16px; }

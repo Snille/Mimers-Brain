@@ -6,6 +6,19 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-11-30 — 0.33.1: the kit's brain favicon, and a vault tag like the others
+
+The tab icon is now the WebUI Kit's favicon for Mimers Brain: the Lucide brain
+on the green accent plate, as `favicon.svg`, `favicon.ico` and
+`apple-touch-icon.png`, made by the kit's `tools/build_favicons.py`. The old
+`icon-32.png` and `icon-512.png` are gone; `icon-180.png` stays as the logo in
+the header. The vault tag was bold and looked bigger than the tags beside it;
+it now has the same weight. The kit copy is 0.4.0 with two fixes: an element
+marked `hidden` is always hidden, also a button, and checkbox labels stay on
+one line. `webui-kit.test.mjs` also checks the favicon links.
+
+---
+
 ## 2026-11-30 — 0.33.0: the web interface uses Snille's WebUI Kit
 
 The web interface now takes its colours, sizes, buttons and fields from Snille's

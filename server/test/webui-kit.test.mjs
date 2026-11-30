@@ -15,6 +15,14 @@ test("the page loads Snille's WebUI Kit and its icon sprite", async () => {
   assert.match(await read("kit/VERSION"), /^\d+\.\d+\.\d+\s*$/);
 });
 
+test("the favicons are the kit's brain on the accent plate", async () => {
+  assert.match(html, /<link rel="icon" href="\/favicon\.ico" sizes="48x48" \/>/);
+  assert.match(html, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml" \/>/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png" \/>/);
+  assert.match(await read("favicon.svg"), /<svg [^>]*viewBox="0 0 32 32"/);
+  for (const file of ["favicon.ico", "apple-touch-icon.png"]) assert.ok((await readFile(new URL(file, pub))).length > 100, file);
+});
+
 // A missing icon draws nothing and raises no error, so check every name used.
 test("every icon the page uses is in the kit's sprite", () => {
   const used = new Set(Object.values(TAG_ICONS));

@@ -78,6 +78,8 @@
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+/* hidden means hidden, also on elements the kit gives a display of their own */
+[hidden] { display: none !important; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: var(--fs-md)/var(--lh) var(--font-sans);
@@ -184,7 +186,7 @@ label { display: block; font-size: var(--fs-sm); color: var(--muted); margin: va
   select option:checked:hover, select option:checked:focus-visible { background: var(--accent-fill); filter: brightness(1.08); }
 }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; }
-.check { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink); margin: 0; cursor: pointer; }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--ink); margin: 0; cursor: pointer; white-space: nowrap; }
 
 /* ---------- chips and tags ---------- */
 .chip {
@@ -202,7 +204,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 16
 }
 .tag.accent { color: var(--accent-text); border-color: var(--accent-dim); }
 .tag.ok { color: var(--ok); border-color: currentColor; }
-.tag.warn { color: var(--warn); border-color: currentColor; font-weight: 600; }
+.tag.warn { color: var(--warn); border-color: currentColor; }
 .tag.danger { color: var(--danger); border-color: currentColor; }
 .tag.info { color: var(--info); border-color: currentColor; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
