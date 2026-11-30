@@ -6,6 +6,25 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-11-30 — 0.33.0: webbgränssnittet använder Snilles WebUI Kit
+
+Webbgränssnittet tar nu sina färger, storlekar, knappar och fält från Snilles
+WebUI Kit, det gemensamma utseendet för alla Eriks webbappar. En kopia av kitet
+ligger i `server/public/kit/` (versionen i `kit/VERSION`), så hjärnan behöver
+inget internet för det. Kitets mörka grå har en aning grönt i sig, knappar och
+fält är mindre, fält lyser upp vid hovring och en öppen vallista visar det valda
+alternativet i accentfärgen.
+
+Emoji-ikonerna är borta. Taggar, sidofältets rubriker, nålknappen, media och
+sammanhang använder Lucide-ikoner från kitets ikonfil (`kit/icons.js`); emoji såg
+olika ut på varje enhet och tog inte accentfärgen. `public/icons.mjs` anger
+ikonen för varje sorts tagg på ett ställe. Kitet känner bara till mörkt och ljust,
+så temat "Följ systemet" frågar nu enheten vilket och följer med när enheten
+byter. Ett nytt test, `webui-kit.test.mjs`, kontrollerar att varje ikon sidan
+använder finns i kitet; en saknad ikon ritar ingenting och ger inget fel.
+
+---
+
 ## 2026-11-29 — 0.32.0: modellen fyller i det ett handskrivet minne lämnar tomt
 
 Ett minne skrivet under **+ Nytt minne** nådde aldrig metadatamodellen. Formuläret

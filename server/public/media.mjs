@@ -7,6 +7,7 @@
 // media, can remove it and can add a plain link, but has no picker.
 
 import { t } from "./i18n.mjs";
+import { icon } from "./icons.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -18,7 +19,7 @@ async function api(path, opts) {
   return d;
 }
 
-const ICON = { person: "👤", album: "🖼", asset: "📷", link: "🔗" };
+const ICON = { person: "user", album: "image", asset: "camera", link: "link" };
 const WEB_PATH = { person: "people", album: "albums", asset: "photos" };
 
 let known = { sources: [], scopes: [], canStoreKeys: false };
@@ -44,19 +45,21 @@ function webUrl(r) {
   return s ? `${s.webUrl}/${WEB_PATH[r.type]}/${encodeURIComponent(r.id)}` : null;
 }
 
-const label = (r) => `${ICON[r.type] || ""} ${r.type === "link" ? r.title || r.url : r.title || r.id}`;
+const label = (r) => (r.type === "link" ? r.title || r.url : r.title || r.id);
+// The label as markup: the type's icon, then the escaped text.
+const labelHtml = (r) => `${ICON[r.type] ? `${icon(ICON[r.type])} ` : ""}${esc(label(r))}`;
 
 function item(r) {
   if (r.type === "link")
     return `<a class="media-item media-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">
-      <span>${esc(label(r))}</span></a>`;
+      <span>${labelHtml(r)}</span></a>`;
   const s = sourceOf(r.source);
   if (!s)
     return `<span class="media-item missing" title="${esc(t("media.unknownSource", { source: r.source }))}">
-      <span>${esc(label(r))}</span></span>`;
+      <span>${labelHtml(r)}</span></span>`;
   return `<a class="media-item" href="${esc(webUrl(r))}" target="_blank" rel="noopener noreferrer"
       title="${esc(`${t(`media.type.${r.type}`)} · ${s.name}`)}">
-      <img loading="lazy" alt="" src="${esc(thumbUrl(r))}" /><span>${esc(label(r))}</span></a>`;
+      <img loading="lazy" alt="" src="${esc(thumbUrl(r))}" /><span>${labelHtml(r)}</span></a>`;
 }
 
 // The row under a memory's text. A picture that will not load (deleted on the
@@ -93,8 +96,8 @@ export function mediaEditor(refs, { full = false } = {}) {
       <div class="edit-label">${esc(t("media.title"))}</div>
       <div class="media-edit-list">${list.length ? list.map((r, i) => `
         <span class="media-chip">${r.type !== "link" && sourceOf(r.source)
-          ? `<img alt="" src="${esc(thumbUrl(r))}" />` : ""}<span>${esc(label(r))}</span>
-          <button type="button" class="ghost small" data-remove="${i}" title="${esc(t("media.remove"))}">✕</button></span>`).join("")
+          ? `<img alt="" src="${esc(thumbUrl(r))}" />` : ""}<span>${labelHtml(r)}</span>
+          <button type="button" class="ghost small" data-remove="${i}" title="${esc(t("media.remove"))}" aria-label="${esc(t("media.remove"))}">${icon("x")}</button></span>`).join("")
         : `<span class="sub">${esc(t("media.none"))}</span>`}</div>
       <div class="media-add">
         ${canPick ? `<button type="button" class="ghost small" data-pick>${esc(t("media.pick"))}</button>` : ""}
@@ -163,7 +166,7 @@ function openPicker({ has, toggle }) {
         const ref = { source, type: r.type, id: r.id, title: r.title };
         return `<button type="button" class="media-result${has(ref) ? " on" : ""}" data-i="${i}" title="${esc(r.title)}">
           <img loading="lazy" alt="" src="${esc(thumbUrl(ref))}" />
-          <span>${esc(r.video ? `🎬 ${r.title}` : r.title)}${r.count != null ? ` <span class="sub">(${r.count})</span>` : ""}</span></button>`;
+          <span>${r.video ? `${icon("film")} ` : ""}${esc(r.title)}${r.count != null ? ` <span class="sub">(${r.count})</span>` : ""}</span></button>`;
       }).join("");
       for (const b of results.querySelectorAll(".media-result")) {
         const r = rows[Number(b.dataset.i)];

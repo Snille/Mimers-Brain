@@ -6,6 +6,8 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+import { icon } from "./icons.mjs";
+
 const SHOWN = 12;
 let known = null;
 let loading = null;
@@ -45,7 +47,7 @@ export async function attachProjectPicker(input, { multiple = false } = {}) {
     const list = all.filter(([name]) => !chosen.has(name.toLowerCase())
       && name.toLowerCase().includes(typed)).slice(0, SHOWN);
     box.innerHTML = list.map(([name, n]) =>
-      `<button type="button" class="chip" data-project="${esc(name)}">📁 ${esc(name)} <b>${n}</b></button>`).join("");
+      `<button type="button" class="chip" data-project="${esc(name)}">${icon("folder")} ${esc(name)} <b>${n}</b></button>`).join("");
     box.hidden = !list.length;
   }
 

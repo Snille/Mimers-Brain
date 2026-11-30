@@ -21,10 +21,25 @@ export function onAccent(hex) {
   return luminance > 0.18 ? "#0e1011" : "#ffffff";
 }
 
+// The WebUI Kit knows dark and light only, so "system" asks the device which,
+// and follows it when the device switches.
+const systemLight = matchMedia("(prefers-color-scheme: light)");
+let following = false;
+let lastTheme = "dark";
+
+function setTheme(theme) {
+  const light = theme === "light" || (theme === "system" && systemLight.matches);
+  document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+}
+
 export function apply(a = DEFAULT) {
   const root = document.documentElement;
-  if (a.theme === "system") root.removeAttribute("data-theme");
-  else root.setAttribute("data-theme", a.theme === "light" ? "light" : "dark");
+  lastTheme = a.theme;
+  setTheme(a.theme);
+  if (a.theme === "system" && !following) {
+    following = true;
+    systemLight.addEventListener("change", () => { if (lastTheme === "system") setTheme("system"); });
+  }
   const on = onAccent(a.accent);
   root.style.setProperty("--accent", a.accent);
   root.style.setProperty("--on-accent", on);

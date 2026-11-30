@@ -11,8 +11,9 @@
     const a = JSON.parse(localStorage.getItem("appearance") || "null");
     if (a) {
       const root = document.documentElement;
-      if (a.theme === "system") root.removeAttribute("data-theme");
-      else root.setAttribute("data-theme", a.theme === "light" ? "light" : "dark");
+      // The kit knows dark and light only: "system" asks the device which.
+      const light = a.theme === "light" || (a.theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+      root.setAttribute("data-theme", light ? "light" : "dark");
       if (/^#[0-9a-f]{6}$/i.test(a.accent)) root.style.setProperty("--accent", a.accent);
       if (/^#[0-9a-f]{6}$/i.test(a.on)) root.style.setProperty("--on-accent", a.on);
     }
@@ -21,45 +22,16 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+<!-- Snille's WebUI Kit: tokens, base styles and components. The rules below
+     are what Mimers Brain adds or lays out differently. -->
+<link rel="stylesheet" href="/kit/snille.css" />
 <style>
-  /* Theme and accent come from Settings -> Appearance (appearance.mjs): data-theme
-     on <html> is "dark" or "light", or absent to follow the system; --accent and
-     --on-accent are set inline. Neutral greys, so any accent sits well on them. */
-  :root {
-    --bg: #0e1011; --panel: #16191b; --panel-2: #1d2124; --line: #2b3034;
-    --ink: #e6eaec; --muted: #8e979c;
-    --accent: #95c200; --on-accent: #0e1011;
-    --accent-dim: color-mix(in srgb, var(--accent) 45%, var(--panel));
-    --accent-text: var(--accent);
-    --warn: #d98b4a; --danger: #cf5b5b; --ok: #5bbf8a;
-    --err-bg: #40201f; --err-ink: #ffd9d7;
-    --radius: 10px;
-    color-scheme: dark;
-  }
-  :root[data-theme="light"] {
-    --bg: #f4f6f7; --panel: #ffffff; --panel-2: #eef1f2; --line: #d9dfe2;
-    --ink: #172024; --muted: #5d6a70;
-    --accent-dim: color-mix(in srgb, var(--accent) 40%, var(--panel));
-    --accent-text: color-mix(in srgb, var(--accent) 62%, #000);
-    --err-bg: #fdecec; --err-ink: #7a2320;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme]) {
-      --bg: #f4f6f7; --panel: #ffffff; --panel-2: #eef1f2; --line: #d9dfe2;
-      --ink: #172024; --muted: #5d6a70;
-      --accent-dim: color-mix(in srgb, var(--accent) 40%, var(--panel));
-      --accent-text: color-mix(in srgb, var(--accent) 62%, #000);
-      --err-bg: #fdecec; --err-ink: #7a2320;
-      color-scheme: light;
-    }
-  }
-  * { box-sizing: border-box; }
+  /* Colours, sizes and fonts are the kit's tokens (kit/snille.css). Theme and
+     accent come from Settings -> Appearance (appearance.mjs): data-theme on
+     <html> is "dark" or "light", and --accent and --on-accent are set inline. */
   /* The page is one screen high: the header stays at the top, and the sidebar
      and the list under it scroll each on their own. */
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     height: 100vh; display: flex; flex-direction: column; overflow: hidden;
   }
   header {
@@ -96,37 +68,26 @@
   }
 
   aside { padding: 18px; background: var(--panel); }
+  /* The kit spaces facets itself; here the heading row does it. */
+  aside .facet + .facet { margin-top: 0; }
+  aside .facet h2 { display: block; margin: 0; }
   aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 0; }
   .facet-head { display: flex; align-items: center; gap: 6px; margin: 20px 0 8px; }
   .facet:first-child .facet-head { margin-top: 0; }
   .facet-toggle {
+    justify-content: flex-start;
     flex: 1; display: flex; align-items: center; gap: 6px; text-align: left;
     background: none; border: none; padding: 0; color: var(--muted);
   }
   .facet-toggle:hover { filter: none; color: var(--ink); }
   .facet-toggle:hover h2 { color: var(--ink); }
   /* One arrow, turned: down when the list is open, right when it is folded. */
-  .facet-toggle::before {
-    content: "▼"; font-size: 13px; width: 16px; flex: none; text-align: center;
-    color: var(--ink); transition: transform .15s;
-  }
-  .facet.folded .facet-toggle::before { transform: rotate(-90deg); }
+  .facet-toggle .fold { width: 14px; height: 14px; color: var(--ink); transition: rotate .15s; }
+  .facet.folded .facet-toggle .fold { rotate: -90deg; }
+  .facet-toggle .lucide.inline { color: var(--ink); }
   /* A list with a chip in use: a dot after its heading, seen also when folded. */
   .facet.has-choice h2 { color: var(--accent); }
   .facet.has-choice h2::after { content: " ●"; font-size: 9px; vertical-align: middle; }
-  /* Each list has the same icon as its tags on a memory card. In CSS, so the
-     heading's textContent (used for the active-filter label) stays plain. */
-  .facet h2::before { margin-right: 5px; letter-spacing: 0; }
-  .facet[data-facet="review"] h2::before { content: "🔍"; }
-  .facet[data-facet="digest"] h2::before { content: "📌"; }
-  .facet[data-facet="context"] h2::before { content: "🧭"; }
-  .facet[data-facet="kind"] h2::before { content: "🔖"; }
-  .facet[data-facet="lifecycle"] h2::before { content: "⏳"; }
-  .facet[data-facet="task_status"] h2::before { content: "✅"; }
-  .facet[data-facet="project"] h2::before { content: "📁"; }
-  .facet[data-facet="topic"] h2::before { content: "💡"; }
-  .facet[data-facet="person"] h2::before { content: "👤"; }
-  .facet[data-facet="system"] h2::before { content: "⚙️"; }
   #active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; font-size: 13px; }
   #active-filters .active-label { color: var(--muted); }
   #active-filters .chip { margin: 0; }
@@ -172,22 +133,14 @@
   }
   .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .content-head #active-filters { margin: 10px 0 0; }
-  input[type=search], input[type=text], textarea, select {
-    background: var(--panel); border: 1px solid var(--line); color: var(--ink);
-    border-radius: var(--radius); padding: 9px 12px; font: inherit; outline: none;
-  }
-  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
   input[type=search] { flex: 1; min-width: 220px; }
   textarea { width: 100%; resize: vertical; line-height: 1.5; }
-  button {
-    background: var(--accent); color: var(--on-accent); border: 1px solid transparent;
-    border-radius: var(--radius); padding: 9px 15px; font: inherit; cursor: pointer;
+  /* Buttons that are not buttons to look at keep their own size and weight. */
+  .facet-toggle, .chip-pin, .facet-more, .brain-tools button, .brain-close,
+  .brain-panel li button, .media-result, .swatch, .chip {
+    min-height: 0; font-weight: inherit; line-height: inherit;
   }
-  button:hover { filter: brightness(1.08); }
-  button.ghost { background: transparent; border-color: var(--line); color: var(--ink); }
-  button.ghost:hover { border-color: var(--accent); filter: none; }
-  button.danger { background: var(--danger); color: #fff; }
-  button:disabled { opacity: .5; cursor: default; filter: none; }
+  .facet-sort, #language { min-height: 0; }
 
   .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
@@ -307,7 +260,7 @@
   /* --- connect + stats --- */
   .card h3 { margin: 0 0 6px; font-size: 15px; }
   .card p { margin: 0 0 12px; }
-  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
+  code { font-size: 12.5px; }
   pre {
     background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
     padding: 10px 12px; margin: 0; overflow-x: auto;
@@ -317,7 +270,6 @@
   .snip:last-child { margin-bottom: 0; }
   .snip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 12.5px; color: var(--muted); }
   .snip-note { margin-top: 6px; }
-  button.small { padding: 3px 9px; font-size: 12px; border-radius: 7px; }
   .keyval { background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; }
   table.grid { border-collapse: collapse; width: 100%; font-size: 13.5px; }
   table.grid th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; }
@@ -438,6 +390,8 @@
 </style>
 </head>
 <body>
+<!-- The icon sprite (Lucide, from the kit), for <use href="#lucide-…"> -->
+<script src="/kit/icons.js"></script>
 <header>
   <img src="/icon-180.png" alt="" class="logo" />
   <h1>Mimers <span>Brain</span></h1>
@@ -560,7 +514,7 @@
   <label for="dlg-tier" data-i18n="editor.tier">Tier</label>
   <select id="dlg-tier">
     <option value="open" data-i18n="tiers.openOption">Open — also available remotely</option>
-    <option value="vault" data-i18n="tiers.vaultOption">🔒 Vault — sensitive context and SECRET_REF pointers</option>
+    <option value="vault" data-i18n="tiers.vaultOption">Vault — sensitive context and SECRET_REF pointers</option>
   </select>
   <label for="dlg-topics" data-i18n="editor.topics">Topics (comma-separated)</label>
   <input type="text" id="dlg-topics" placeholder="network, proxmox" data-i18n-placeholder="editor.topicsPlaceholder" />
@@ -579,6 +533,7 @@ import { apply as applyAppearance } from "./appearance.mjs";
 import { loadSources as loadMediaSources, mediaEditor, mediaStrip, wireStrip } from "./media.mjs";
 import { contextEditor, contextName, contextsOf, contextTags, loadContexts, setContextPacks } from "./contexts.mjs";
 import { attachProjectPicker, setProjects } from "./projects.mjs";
+import { icon, TAG_ICONS } from "./icons.mjs";
 
 await initI18n();
 
@@ -669,6 +624,10 @@ for (const facet of document.querySelectorAll(".facet")) {
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "facet-toggle";
+  // The arrow and the list's icon sit beside the heading, not in it: the
+  // heading's text is also the active-filter label.
+  toggle.insertAdjacentHTML("afterbegin",
+    `<svg class="lucide fold" aria-hidden="true"><use href="#lucide-chevron-down"></use></svg>${icon(TAG_ICONS[key] || "tag")}`);
   toggle.append(h2);
   head.prepend(toggle);
   const apply = () => {
@@ -795,7 +754,7 @@ function chips(container, entries, key, label = (name) => name, shown = (name, c
     const pin = document.createElement("button");
     pin.type = "button";
     pin.className = "chip-pin";
-    pin.textContent = "📌";
+    pin.innerHTML = icon("pin");
     pin.title = tr(pinned ? "filters.unpin" : "filters.pin");
     pin.setAttribute("aria-label", pin.title);
     pin.setAttribute("aria-pressed", String(pinned));
@@ -850,21 +809,21 @@ function card(t) {
   const verified = m.verified_at ? new Date(`${m.verified_at}T00:00:00`) : null;
   const stale = verified && Number.isFinite(verified.valueOf()) && Date.now() - verified.valueOf() > 180 * 86400000;
   const tags = [
-    digestReady(m) ? `<span class="tag pinned" title="${esc(tr("thought.pinnedHint"))}">📌 ${esc(tr("thought.pinned"))}</span>`
+    digestReady(m) ? `<span class="tag pinned" title="${esc(tr("thought.pinnedHint"))}">${icon("pin")} ${esc(tr("thought.pinned"))}</span>`
       // Waits only when trust is what keeps it out. A memory of a context,
       // also one there by its project, has the context tag to say so instead.
-      : inDigest(m) && m.pinned === true && !trusted(m) && !contextsOf(m, { standing: true }).length ? `<span class="tag" title="${esc(tr("thought.pinnedWaitingHint"))}">📌 ${esc(tr("thought.pinnedWaiting"))}</span>` : "",
+      : inDigest(m) && m.pinned === true && !trusted(m) && !contextsOf(m, { standing: true }).length ? `<span class="tag" title="${esc(tr("thought.pinnedWaitingHint"))}">${icon("pin")} ${esc(tr("thought.pinnedWaiting"))}</span>` : "",
     contextTags(contextsOf(m, { standing: inDigest(m) }), t.id, trusted(m)),
-    t.tier === "vault" ? `<span class="tag vault">🔒 ${esc(tr("tiers.vault"))}</span>` : "",
-    m.kind ? `<span class="tag type">🔖 ${esc(m.kind)}</span>` : (m.type ? `<span class="tag type">🔖 ${esc(m.type)}</span>` : ""),
-    m.lifecycle && m.lifecycle !== "current" ? `<span class="tag">⏳ ${esc(m.lifecycle)}</span>` : "",
-    m.task_status ? `<span class="tag">✅ ${esc(m.task_status)}</span>` : "",
-    m.review_status && m.review_status !== "confirmed" ? `<span class="tag vault">🔍 ${esc(m.review_status)}</span>` : "",
+    t.tier === "vault" ? `<span class="tag vault">${icon(TAG_ICONS.vault)} ${esc(tr("tiers.vault"))}</span>` : "",
+    m.kind ? `<span class="tag type">${icon(TAG_ICONS.kind)} ${esc(m.kind)}</span>` : (m.type ? `<span class="tag type">${icon(TAG_ICONS.kind)} ${esc(m.type)}</span>` : ""),
+    m.lifecycle && m.lifecycle !== "current" ? `<span class="tag">${icon(TAG_ICONS.lifecycle)} ${esc(m.lifecycle)}</span>` : "",
+    m.task_status ? `<span class="tag">${icon(TAG_ICONS.task_status)} ${esc(m.task_status)}</span>` : "",
+    m.review_status && m.review_status !== "confirmed" ? `<span class="tag vault">${icon(TAG_ICONS.review)} ${esc(m.review_status)}</span>` : "",
     m.can_use_as_instruction === false ? `<span class="tag">${esc(tr("thought.evidenceOnly"))}</span>` : "",
-    m.project ? `<span class="tag">📁 ${esc(m.project)}</span>` : "",
-    ...(m.topics || []).map((x) => `<span class="tag">💡 ${esc(x)}</span>`),
-    ...(m.people || []).map((x) => `<span class="tag">👤 ${esc(x)}</span>`),
-    ...(m.systems || []).map((x) => `<span class="tag">⚙️ ${esc(x)}</span>`),
+    m.project ? `<span class="tag">${icon(TAG_ICONS.project)} ${esc(m.project)}</span>` : "",
+    ...(m.topics || []).map((x) => `<span class="tag">${icon(TAG_ICONS.topic)} ${esc(x)}</span>`),
+    ...(m.people || []).map((x) => `<span class="tag">${icon(TAG_ICONS.person)} ${esc(x)}</span>`),
+    ...(m.systems || []).map((x) => `<span class="tag">${icon(TAG_ICONS.system)} ${esc(x)}</span>`),
     stale ? `<span class="tag vault">${esc(tr("thought.stale"))}</span>` : "",
     t.similarity != null ? `<span class="tag sim">${(t.similarity * 100).toFixed(0)}%</span>` : "",
   ].join("");
@@ -1173,7 +1132,7 @@ function showActiveFilters() {
     b.type = "button";
     b.className = "chip on";
     b.title = tr("filters.remove");
-    b.innerHTML = `${esc(group)}: ${esc((FILTER_LABELS[key] || String)(value))}<span class="x">✕</span>`;
+    b.innerHTML = `${esc(group)}: ${esc((FILTER_LABELS[key] || String)(value))}<span class="x">${icon("x")}</span>`;
     b.onclick = () => { toggleFilter(key, value); refresh(); };
     box.append(b);
   });

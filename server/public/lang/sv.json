@@ -209,7 +209,7 @@
     "open": "öppen",
     "vault": "valv",
     "openOption": "Öppen — nås även utifrån",
-    "vaultOption": "🔒 Valv — känslig kontext och SECRET_REF-pekare"
+    "vaultOption": "Valv — känslig kontext och SECRET_REF-pekare"
   },
   "stats": {
     "counting": "Räknar …",

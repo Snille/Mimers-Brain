@@ -5,6 +5,7 @@
 
 import { t } from "./i18n.mjs";
 import { attachProjectPicker } from "./projects.mjs";
+import { icon } from "./icons.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -30,7 +31,7 @@ export function loadContexts({ force = false } = {}) {
 const confirmed = () => known.filter((c) => c.status === "confirmed");
 
 // For the sidebar, which filters by id and shows the name.
-export const contextName = (id) => `🧭 ${known.find((c) => c.id === id)?.name || id}`;
+export const contextName = (id) => known.find((c) => c.id === id)?.name || id;
 
 // The contexts a memory is in, by name or by project. `standing` says whether
 // it would be in the start pack at all; only then does a project count.
@@ -59,8 +60,8 @@ export function contextTags(list, id = "", usable = true) {
   return list.map((c) => {
     const state = packState(c, id, usable);
     const hint = t(state ? `contexts.tagHint_${state}` : "contexts.tagHint", { name: c.name });
-    const mark = state === "in" ? " 📌" : state ? ` · ${t(`contexts.tag_${state}`)}` : "";
-    return `<span class="tag context${state && state !== "in" ? " out" : ""}" title="${esc(hint)}">🧭 ${esc(c.name)}${esc(mark)}</span>`;
+    const mark = state === "in" ? ` ${icon("pin")}` : state ? esc(` · ${t(`contexts.tag_${state}`)}`) : "";
+    return `<span class="tag context${state && state !== "in" ? " out" : ""}" title="${esc(hint)}">${icon("compass")} ${esc(c.name)}${mark}</span>`;
   }).join("");
 }
 
@@ -124,9 +125,9 @@ export async function renderContexts(el) {
         <p class="sub">${esc(t("contexts.description_card"))}</p>
         ${list.length ? `<table class="grid"><tbody>${list.map((c) => `
           <tr>
-            <td><b>🧭 ${esc(c.name)}</b>${c.status === "proposed"
+            <td><b>${icon("compass")} ${esc(c.name)}</b>${c.status === "proposed"
               ? ` <span class="tag vault">${esc(t("contexts.proposed", { by: c.created_by || "agent" }))}</span>` : ""}
-              <div class="sub"><code>${esc(c.id)}</code>${c.projects?.length ? ` · 📁 ${esc(c.projects.join(", "))}` : ""}</div></td>
+              <div class="sub"><code>${esc(c.id)}</code>${c.projects?.length ? ` · ${icon("folder")} ${esc(c.projects.join(", "))}` : ""}</div></td>
             <td>${esc(c.description)}${c.instruction ? `<div class="sub context-instruction">${esc(c.instruction)}</div>` : ""}</td>
             <td style="white-space:nowrap">${c.status === "confirmed" ? esc(t("contexts.memories", { n: c.memories ?? 0 })) : ""}</td>
             <td style="white-space:nowrap">

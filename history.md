@@ -6,6 +6,25 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-11-30 — 0.33.0: the web interface uses Snille's WebUI Kit
+
+The web interface now takes its colours, sizes, buttons and fields from Snille's
+WebUI Kit, the shared look for all of Erik's web apps. A copy of the kit lives in
+`server/public/kit/` (its version in `kit/VERSION`), so the brain needs no
+internet for it. The kit's dark greys carry a trace of green, buttons and fields
+are smaller, fields light up on hover, and an open select list shows the chosen
+item in the accent colour.
+
+The emoji icons are gone. Tags, sidebar headings, the pin button, media and
+contexts use Lucide icons from the kit's sprite (`kit/icons.js`); emoji looked
+different on every device and did not take the accent colour. `public/icons.mjs`
+names the icon for each kind of tag in one place. The kit knows dark and light
+only, so the theme "system" now asks the device which one and follows it when the
+device switches. A new test, `webui-kit.test.mjs`, checks that every icon the
+page uses is in the kit; a missing one draws nothing and raises no error.
+
+---
+
 ## 2026-11-29 — 0.32.0: the model fills in what a hand-written memory leaves blank
 
 A memory written under **+ New memory** never reached the metadata model. The

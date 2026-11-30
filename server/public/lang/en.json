@@ -209,7 +209,7 @@
     "open": "open",
     "vault": "vault",
     "openOption": "Open — also available remotely",
-    "vaultOption": "🔒 Vault — sensitive context and SECRET_REF pointers"
+    "vaultOption": "Vault — sensitive context and SECRET_REF pointers"
   },
   "stats": {
     "counting": "Counting …",
