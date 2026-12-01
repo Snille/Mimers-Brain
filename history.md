@@ -6,6 +6,14 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-01 — 0.33.2: the kit copy is 0.4.3
+
+The WebUI Kit copy in `server/public/kit/` is updated from 0.4.0 to 0.4.3. Only
+the icon sprite changes: the kit has more Lucide icons for other apps. Nothing
+on the page looks different.
+
+---
+
 ## 2026-11-30 — 0.33.1: the kit's brain favicon, and a vault tag like the others
 
 The tab icon is now the WebUI Kit's favicon for Mimers Brain: the Lucide brain

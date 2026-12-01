@@ -6,6 +6,14 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-01 — 0.33.2: kitkopian är 0.4.3
+
+WebUI Kit-kopian i `server/public/kit/` är uppdaterad från 0.4.0 till 0.4.3.
+Bara ikonsamlingen ändras: kitet har fler Lucide-ikoner för andra appar.
+Inget på sidan ser annorlunda ut.
+
+---
+
 ## 2026-11-30 — 0.33.1: kitets hjärn-favicon, och en valv-tagg som de andra
 
 Flikikonen är nu WebUI Kits favicon för Mimers Brain: Lucides hjärna på den
