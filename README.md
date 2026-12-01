@@ -1,5 +1,7 @@
 # Mimers Brain
 
+![The Memories page in the dark theme: filters by kind, project and topic on the left, and memory cards with a pending agent memory awaiting review](docs/mimers-brain-memories.png)
+
 *[Svenska](README.sv.md)*
 
 A self-hosted long-term memory for language models. Same idea as
@@ -12,8 +14,6 @@ the local network.
 Any client that speaks MCP (or OpenAPI) can search and write the memory. What you
 know about your systems is written down once instead of re-explained in every
 conversation.
-
-![Thought list with metadata filters and a LAN-only vault entry](assets/screenshots/mimers-brain-thoughts.png)
 
 ## How it works, in short
 
@@ -180,7 +180,7 @@ The UI is served on 8790 (sign in with `MCP_ACCESS_KEY`) and 8791 (open tier,
 behind your authenticator). It loads its text from JSON catalogs, picks the
 browser language, and remembers a manual choice.
 
-![Memory health, recall quality and activity statistics](assets/screenshots/mimers-brain-statistics.png)
+![The Statistics page in the dark theme: a 3D map of the memory where memories cluster by project and lines show what connects them](docs/mimers-brain-statistics.png)
 
 ## Development
 

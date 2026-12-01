@@ -1,5 +1,7 @@
 # Mimers Brain
 
+![Sidan Minnen i mörkt tema: filter för typ, projekt och ämne till vänster, och minneskort med ett agentminne som väntar på granskning](docs/mimers-brain-memories.png)
+
 *[English](README.md)*
 
 Ett självhostat långtidsminne för språkmodeller. Samma idé som
@@ -11,8 +13,6 @@ körs på egen hårdvara, med en nivå som aldrig lämnar det lokala nätverket.
 Alla klienter som talar MCP (eller OpenAPI) kan söka i och skriva till minnet. Det
 du vet om dina system skrivs ner en gång i stället för att förklaras om i varje
 konversation.
-
-![Minneslistan med metadatafilter och en valvpost som bara syns på LAN](assets/screenshots/mimers-brain-thoughts.png)
 
 ## Så fungerar det, kort
 
@@ -181,7 +181,7 @@ Gränssnittet finns på 8790 (logga in med `MCP_ACCESS_KEY`) och 8791 (öppen ni
 bakom din autentisering). Texterna laddas från JSON-kataloger, webbläsarens språk
 väljs första gången och ett manuellt val sparas.
 
-![Minnets hälsa, recall-kvalitet och aktivitet](assets/screenshots/mimers-brain-statistics.png)
+![Sidan Statistik i mörkt tema: en 3D-karta över minnet där minnen samlas per projekt och linjer visar vad som binder ihop dem](docs/mimers-brain-statistics.png)
 
 ## Utveckling
 
