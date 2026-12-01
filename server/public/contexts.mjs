@@ -4,7 +4,7 @@
 // context's projects, and either way it leaves the base start pack.
 
 import { t } from "./i18n.mjs";
-import { attachProjectPicker } from "./projects.mjs";
+import { attachProjectToggles } from "./projects.mjs";
 import { icon } from "./icons.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
@@ -103,8 +103,9 @@ export async function renderContexts(el) {
     const form = editing ? `
       <div class="context-form">
         <label>${esc(t("contexts.name"))}<input type="text" class="c-name" maxlength="40" value="${esc(current?.name || "")}" /></label>
-        <label>${esc(t("contexts.projects"))}<input type="text" class="c-projects" value="${esc((current?.projects || []).join(", "))}" placeholder="spectrogon" />
-          <span class="sub">${esc(t("contexts.projectsHint"))}</span></label>
+        <label>${esc(t("contexts.projects"))}<input type="text" class="c-projects" placeholder="${esc(t("contexts.projectsNew"))}" /></label>
+        <div class="wide context-projects"><div class="project-picker c-project-chips"></div>
+          <span class="sub">${esc(t("contexts.projectsHint"))}</span></div>
         <label class="wide">${esc(t("contexts.description"))}<input type="text" class="c-description" maxlength="200" value="${esc(current?.description || "")}" />
           <span class="sub">${esc(t("contexts.descriptionHint"))}</span></label>
         <label class="wide">${esc(t("contexts.instruction"))}<textarea class="c-instruction" rows="4" maxlength="1200">${esc(current?.instruction || "")}</textarea>
@@ -139,7 +140,9 @@ export async function renderContexts(el) {
       </div>`;
 
     const projectsInput = el.querySelector(".c-projects");
-    if (projectsInput) attachProjectPicker(projectsInput, { multiple: true });
+    const projectsValue = projectsInput
+      ? attachProjectToggles(projectsInput, el.querySelector(".c-project-chips"), current?.projects || [])
+      : null;
     el.querySelector(".c-add")?.addEventListener("click", () => { editing = "new"; status = ""; draw(); });
     el.querySelector(".c-cancel")?.addEventListener("click", () => { editing = null; status = ""; draw(); });
     for (const b of el.querySelectorAll("[data-edit]"))
@@ -171,7 +174,7 @@ export async function renderContexts(el) {
             body: JSON.stringify({
               ...(current ? { id: current.id } : {}),
               name: el.querySelector(".c-name").value,
-              projects: el.querySelector(".c-projects").value,
+              projects: projectsValue(),
               description: el.querySelector(".c-description").value,
               instruction: el.querySelector(".c-instruction").value,
             }),

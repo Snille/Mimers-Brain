@@ -6,6 +6,18 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-01 — 0.33.3: projektknappar som du klickar för att välja
+
+Under ett projektfält syns nu alla projekt som knappar över hela bredden, och
+de valda är markerade som ett valt filter på sidan *Minnen*. Ett klick väljer
+eller tar bort ett projekt. Textfältet lägger bara till ett projekt som inte
+finns ännu (skriv namnet och tryck Enter). Ett sammanhang kan ha flera projekt;
+ett minne har ett, så ett nytt val ersätter det gamla. Förut fyllde knapparna i
+textfältet, bara tolv syntes och i minnesredigeraren blev de en smal kolumn.
+Det såg ut som om alla knappar hörde till minnet.
+
+---
+
 ## 2026-12-01 — 0.33.2: kitkopian är 0.4.3
 
 WebUI Kit-kopian i `server/public/kit/` är uppdaterad från 0.4.0 till 0.4.3.

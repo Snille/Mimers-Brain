@@ -1,14 +1,15 @@
-// A list of the projects that exist, under a project field: the memory
-// editor's (one project) and a context's (a comma-separated list). Typing a
-// new name still works; the list only saves remembering how an old one was
-// spelled, which is how "skattjakt" and "skattjakt-2026" ended up apart.
+// The projects that exist, as chips under a project field: the memory
+// editor's (one project) and a context's (several). The chosen ones are
+// marked like a chosen filter on the Memories page, and a click chooses or
+// drops one. The input only adds a project that does not exist yet; the
+// chips save remembering how an old one was spelled, which is how
+// "skattjakt" and "skattjakt-2026" ended up apart.
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 import { icon } from "./icons.mjs";
 
-const SHOWN = 12;
 let known = null;
 let loading = null;
 
@@ -27,48 +28,60 @@ function loadProjects() {
 }
 
 const split = (value) => value.split(",").map((x) => x.trim());
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-// Chips under `input`, most used first, narrowed by what is being typed. With
-// `multiple`, a click completes the name being typed after the last comma;
-// without it, a click replaces the value.
-export async function attachProjectPicker(input, { multiple = false } = {}) {
-  const box = document.createElement("div");
-  box.className = "project-picker";
-  input.after(box);
-  const counts = await loadProjects();
-  const all = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+// Every project as a chip in `box`, most used first. With `single`, choosing
+// one drops the other. Enter (or, for several, a comma) in `input` adds a new
+// name; typing also narrows the chips. Returns getValue(): the chosen
+// projects as the text the API takes, with anything left in the input.
+export function attachProjectToggles(input, box, chosenAtStart = [], { single = false } = {}) {
+  let chosen = [...new Set(chosenAtStart.map((p) => p.trim()).filter(Boolean))];
+  if (single) chosen = chosen.slice(0, 1);
+  let all = [];
+  const has = (name) => chosen.some((p) => same(p, name));
 
-  function draw() {
-    const parts = (multiple ? split(input.value) : [input.value.trim()]).map((x) => x.toLowerCase());
-    let typed = parts[parts.length - 1] || "";
-    const chosen = new Set(parts.filter(Boolean));
-    // A whole name that exists is a choice, not a search: show the others.
-    if (all.some(([name]) => name.toLowerCase() === typed)) typed = "";
-    const list = all.filter(([name]) => !chosen.has(name.toLowerCase())
-      && name.toLowerCase().includes(typed)).slice(0, SHOWN);
-    box.innerHTML = list.map(([name, n]) =>
-      `<button type="button" class="chip" data-project="${esc(name)}">${icon("folder")} ${esc(name)} <b>${n}</b></button>`).join("");
-    box.hidden = !list.length;
+  function choose(name) {
+    if (has(name)) chosen = chosen.filter((p) => !same(p, name));
+    else chosen = single ? [name] : [...chosen, name];
   }
 
-  // mousedown, not click: it fires before the input loses focus.
-  box.addEventListener("mousedown", (event) => {
+  function draw() {
+    const typed = input.value.trim().toLowerCase();
+    const list = [...all];
+    for (const p of chosen) if (!list.some(([n]) => same(n, p))) list.push([p, 0]);
+    box.innerHTML = list.filter(([name]) => has(name) || name.toLowerCase().includes(typed))
+      .map(([name, n]) =>
+        `<button type="button" class="chip${has(name) ? " on" : ""}" data-project="${esc(name)}" aria-pressed="${has(name)}">${icon("folder")} ${esc(name)}${n ? ` <b>${n}</b>` : ""}</button>`).join("");
+  }
+
+  function add() {
+    for (const name of (single ? [input.value.trim()] : split(input.value)).filter(Boolean)) {
+      const existing = all.find(([n]) => same(n, name));
+      if (!has(name)) choose(existing ? existing[0] : name);
+    }
+    input.value = "";
+    draw();
+  }
+
+  box.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-project]");
     if (!chip) return;
-    event.preventDefault();
-    if (multiple) {
-      const parts = split(input.value).filter(Boolean);
-      const last = (parts[parts.length - 1] || "").toLowerCase();
-      // Replace a half-typed name; keep a whole one and add after it.
-      if (last && !all.some(([name]) => name.toLowerCase() === last)) parts.pop();
-      parts.push(chip.dataset.project);
-      input.value = `${parts.join(", ")}, `;
-    } else {
-      input.value = chip.dataset.project;
-    }
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.focus();
+    choose(chip.dataset.project);
+    draw();
   });
-  input.addEventListener("input", draw);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); add(); }
+  });
+  input.addEventListener("input", () => (!single && input.value.includes(",") ? add() : draw()));
+
   draw();
+  loadProjects().then((counts) => {
+    all = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    draw();
+  });
+  // Text still in the input when the form is saved counts as added.
+  return () => {
+    if (single) return input.value.trim() || chosen[0] || "";
+    return [...chosen, ...split(input.value).filter((p) => p && !has(p))].join(", ");
+  };
 }

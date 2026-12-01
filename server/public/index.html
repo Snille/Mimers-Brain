@@ -195,6 +195,8 @@
   .context-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; margin-top: 8px; }
   .context-form input, .context-form textarea { width: 100%; }
   .context-form .wide { grid-column: 1 / -1; }
+  .context-projects { margin: 0 0 10px; }
+  .context-projects .project-picker { margin-top: 0; }
   .context-instruction { white-space: pre-wrap; margin-top: 4px; }
   .media-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 2px; }
   .media-item { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 112px; text-decoration: none; color: inherit; font-size: 12px; text-align: center; }
@@ -308,6 +310,7 @@
   .tag.pinned { border-color: var(--accent); color: var(--ink); }
   .editfields .e-pin-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 6px; }
   .editfields .e-pin-row input { width: auto; }
+  .editfields .e-project-row { grid-column: 1 / -1; margin-top: 0; }
 
   /* --- the brain: always night sky, whatever the theme --- */
   .brain-card { padding: 0; overflow: hidden; }
@@ -533,7 +536,7 @@ import { copy } from "./clipboard.mjs";
 import { apply as applyAppearance } from "./appearance.mjs";
 import { loadSources as loadMediaSources, mediaEditor, mediaStrip, wireStrip } from "./media.mjs";
 import { contextEditor, contextName, contextsOf, contextTags, loadContexts, setContextPacks } from "./contexts.mjs";
-import { attachProjectPicker, setProjects } from "./projects.mjs";
+import { attachProjectToggles, setProjects } from "./projects.mjs";
 import { icon, TAG_ICONS } from "./icons.mjs";
 
 await initI18n();
@@ -959,13 +962,14 @@ function card(t) {
       <label>${esc(tr("editor.lifecycle"))}<select class="e-lifecycle">${LIFECYCLES
         .map((x) => `<option${x === (m.lifecycle || "current") ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
       <label>${esc(tr("editor.taskStatus"))}<select class="e-task-status"><option value=""></option><option${m.task_status === "pending" ? " selected" : ""}>pending</option><option${m.task_status === "done" ? " selected" : ""}>done</option></select></label>
-      <label>${esc(tr("editor.project"))}<input type="text" class="e-project" value="${esc(m.project || "")}" /></label>
       <label>${esc(tr("editor.topics"))}<input type="text" class="e-topics" value="${esc((m.topics || []).join(", "))}" /></label>
       <label>${esc(tr("editor.people"))}<input type="text" class="e-people" value="${esc((m.people || []).join(", "))}" /></label>
       <label>${esc(tr("editor.systems"))}<input type="text" class="e-systems" value="${esc((m.systems || []).join(", "))}" /></label>
       <label>${esc(tr("editor.verifiedAt"))}<input type="text" class="e-verified" value="${esc(m.verified_at || "")}" placeholder="YYYY-MM-DD" /></label>
       ${state.vault ? `<label>${esc(tr("editor.tier"))}<select class="e-tier">${["open", "vault"]
         .map((x) => `<option value="${x}"${x === t.tier ? " selected" : ""}>${esc(tr(`tiers.${x}`))}</option>`).join("")}</select></label>` : ""}
+      <label>${esc(tr("editor.project"))}<input type="text" class="e-project" placeholder="${esc(tr("editor.projectNew"))}" /></label>
+      <div class="e-project-row project-picker"></div>
       <label class="e-pin-row"><input type="checkbox" class="e-pinned"${inDigest(m) ? " checked" : ""} /> ${esc(tr("editor.pinned"))}
         <span class="sub">${esc(tr("editor.pinnedHint"))}</span></label>`;
     textLabel.after(fields);
@@ -973,7 +977,8 @@ function card(t) {
     el.querySelector(".media-strip")?.remove();
     const mediaDraft = mediaEditor(m.media, { full: state.vault });
     // The start packs, besides the base one, that this memory belongs to.
-    attachProjectPicker(fields.querySelector(".e-project"));
+    const projectValue = attachProjectToggles(fields.querySelector(".e-project"),
+      fields.querySelector(".e-project-row"), m.project ? [m.project] : [], { single: true });
     const contextDraft = contextEditor(m);
     fields.after(contextDraft.el);
     contextDraft.el.after(mediaDraft.el);
@@ -1020,7 +1025,7 @@ function card(t) {
             kind: fields.querySelector(".e-kind").value,
             lifecycle: fields.querySelector(".e-lifecycle").value,
             task_status: fields.querySelector(".e-task-status").value || undefined,
-            project: fields.querySelector(".e-project").value,
+            project: projectValue(),
             topics: list(".e-topics"),
             people: list(".e-people"),
             systems: list(".e-systems"),

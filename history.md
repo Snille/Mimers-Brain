@@ -6,6 +6,19 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-01 — 0.33.3: project chips you click to choose
+
+Under a project field, every project now shows as a chip across the whole
+width, and the chosen ones are marked like a chosen filter on the Memories
+page. A click chooses or drops a project. The text field only adds a project
+that does not exist yet (type it and press Enter). A context can have several
+projects; a memory has one, so choosing another replaces it. Before, the chips
+filled in the text field, only twelve showed, and in the memory editor they
+made a narrow column. That made it look as if every chip shown belonged to the
+memory.
+
+---
+
 ## 2026-12-01 — 0.33.2: the kit copy is 0.4.3
 
 The WebUI Kit copy in `server/public/kit/` is updated from 0.4.0 to 0.4.3. Only
