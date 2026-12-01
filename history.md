@@ -6,6 +6,15 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-01 — 0.34.1: the order list sits above the project chips
+
+The list that orders the projects stood in the form's grid as a cell of its
+own, as tall as the row, beside the project field. It is now on its own line at
+the top of the chip row, at its usual small size, in the memory editor, the
+new-memory dialog and a context.
+
+---
+
 ## 2026-12-01 — 0.34.0: a counter, sorted projects and a memory limit you set
 
 The text box of a new or edited memory has a line under it: how many

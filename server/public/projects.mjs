@@ -59,7 +59,10 @@ export function attachProjectToggles(input, box, chosenAtStart = [], { single = 
   if (single) chosen = chosen.slice(0, 1);
   let all = [];
   let mode = savedSort();
-  // The order, in a small list just before the chips.
+  // The order, in a small list on its own line above the chips, inside the
+  // chip row so it lines up with them in every form's grid.
+  const sortRow = document.createElement("div");
+  sortRow.className = "project-sort-row";
   const order = document.createElement("select");
   order.className = "facet-sort project-sort";
   order.title = t("filters.sortLabel");
@@ -71,7 +74,7 @@ export function attachProjectToggles(input, box, chosenAtStart = [], { single = 
     try { localStorage.setItem(SORT_KEY, mode); } catch { /* storage unavailable */ }
     draw();
   };
-  box.before(order);
+  sortRow.append(order);
   const has = (name) => chosen.some((p) => same(p, name));
 
   function choose(name) {
@@ -86,6 +89,7 @@ export function attachProjectToggles(input, box, chosenAtStart = [], { single = 
     box.innerHTML = list.filter(([name]) => has(name) || name.toLowerCase().includes(typed))
       .map(([name, n]) =>
         `<button type="button" class="chip${has(name) ? " on" : ""}" data-project="${esc(name)}" aria-pressed="${has(name)}">${icon("folder")} ${esc(name)}${n ? ` <b>${n}</b>` : ""}</button>`).join("");
+    box.prepend(sortRow);
   }
 
   function add() {

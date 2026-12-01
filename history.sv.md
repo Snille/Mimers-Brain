@@ -6,6 +6,15 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-01 — 0.34.1: ordningslistan sitter ovanför projektknapparna
+
+Listan som ordnar projekten stod i formulärets rutnät som en egen ruta, lika
+hög som raden, bredvid projektfältet. Nu ligger den på en egen rad överst i
+raden med projektknappar, i sin vanliga lilla storlek, i minnesredigeraren,
+dialogen för nytt minne och ett sammanhang.
+
+---
+
 ## 2026-12-01 — 0.34.0: en räknare, sorterade projekt och en minnesgräns du ställer in
 
 Textrutan för ett nytt eller redigerat minne har en rad under sig: hur många

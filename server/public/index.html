@@ -99,7 +99,8 @@
   .tag.context.out { opacity: .7; border-style: dashed; }
   .project-picker { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
   .project-picker .chip { font-size: 12px; padding: 2px 8px; margin: 0; }
-  .project-sort { margin-top: 6px; }
+  .project-sort-row { flex-basis: 100%; }
+  .project-sort { width: auto; }
   .char-count { margin-top: 2px; text-align: right; font-size: 12px; }
   .char-count.over { color: var(--danger); }
   .chip {
@@ -1297,8 +1298,8 @@ $("#new").onclick = () => {
   for (const id of ["#dlg-text", "#dlg-title", "#dlg-summary", "#dlg-project", "#dlg-topics"])
     $(id).value = "";
   // Fresh chips each time, so the last memory's project is not still chosen.
-  // Clones drop the listeners the last picker put on the field and the row.
-  document.querySelector("#dlg .project-sort")?.remove();
+  // Clones drop the listeners the last picker put on the field and the row,
+  // and the row's old chips and order list with them.
   for (const id of ["#dlg-project", "#dlg-project-row"]) $(id).replaceWith($(id).cloneNode());
   newProject = attachProjectToggles($("#dlg-project"), $("#dlg-project-row"), [], { single: true });
   newCount ||= attachCounter($("#dlg-text"), { splits: true });
