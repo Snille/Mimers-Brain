@@ -21,12 +21,24 @@ function field(name, rows) {
     <div class="sub" id="policy-${name}-count"></div>`;
 }
 
+// How long one memory may be. Every write path and the splitter use it.
+function limitField() {
+  const l = current.memoryLimit;
+  return `
+    <h4>${esc(t("memoryPolicy.limitTitle"))}
+      <span class="sub">· ${esc(t(l.value === l.default ? "memoryPolicy.default" : "memoryPolicy.custom"))}</span></h4>
+    <p class="sub">${esc(t("memoryPolicy.limitDescription", { default: l.default }))}</p>
+    <label class="sub">${esc(t("memoryPolicy.limitLabel", { min: l.min, max: l.max }))}
+      <input type="number" id="policy-limit" min="${l.min}" max="${l.max}" step="50" value="${l.value}" style="width:8em" /></label>`;
+}
+
 function draw(status = "") {
   host.innerHTML = `
     <div class="card models-card">
       <h3>${esc(t("memoryPolicy.title"))}</h3>
       <p class="sub">${esc(t("memoryPolicy.description"))}</p>
       <p class="sub">${esc(t("memoryPolicy.placeholder", { placeholder: current.placeholder }))}</p>
+      ${limitField()}
       ${field("full", 16)}
       ${field("short", 7)}
       <div class="actions model-actions">
@@ -61,6 +73,7 @@ function draw(status = "") {
   host.querySelector("#policy-save").onclick = () => save({
     full: host.querySelector("#policy-full").value,
     short: host.querySelector("#policy-short").value,
+    memoryLimit: Number(host.querySelector("#policy-limit").value),
   }, "memoryPolicy.saved");
   // For a client that does not take MCP server instructions: paste the full
   // policy into its own global instructions. This used to sit on Connect.

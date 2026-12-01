@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import {
   CANONICAL_TOPICS,
   MEMORY_KINDS,
-  SMART_INGEST_THRESHOLD,
+  memoryLimit,
   ageNote,
   refuseLong,
   applyReview,
@@ -280,8 +280,8 @@ async function extractAtoms(text) {
             `Return JSON {"memories":[{"content":"..."}]}. Keep decisions, facts, procedures, ` +
             `preferences, lessons and concrete future tasks. Omit greetings, transcript noise, ` +
             `tentative reasoning, repetitions, raw secrets and anything without lasting value. ` +
-            `Do not invent information. Maximum 30 memories, each below 1800 characters.\n\n${text}`);
-    return normalisePreviewCandidates(parsed.memories);
+            `Do not invent information. Maximum 30 memories, each below ${memoryLimit()} characters.\n\n${text}`);
+    return normalisePreviewCandidates(parsed.memories, { split: true });
   } catch {
     return fallbackAtoms(text).map((content) => ({ content }));
   }
@@ -887,19 +887,19 @@ export async function previewIngest(content, { metadata = {}, origin = "user" } 
   const text = String(content || "").trim();
   if (!text) throw new Error("Empty source text");
   refuseSecrets(text, metadata);
-  const extracted = text.length < SMART_INGEST_THRESHOLD
+  const extracted = text.length < memoryLimit()
     ? [{ content: text }]
     : await extractAtoms(text);
   const sharedMetadata = { ...metadata };
   delete sharedMetadata.title;
   delete sharedMetadata.summary;
-  const candidates = normalisePreviewCandidates(extracted).map((item) => ({
+  const candidates = normalisePreviewCandidates(extracted, { split: true }).map((item) => ({
     content: item.content,
     metadata: normaliseMeta({ ...sharedMetadata, ...item.metadata }, item.content, {
       origin, userConfirmed: origin === "user",
     }),
   }));
-  return { source_length: text.length, threshold: SMART_INGEST_THRESHOLD, candidates };
+  return { source_length: text.length, threshold: memoryLimit(), candidates };
 }
 
 export async function applyIngest(tiers, {

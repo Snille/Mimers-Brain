@@ -1,4 +1,4 @@
-import { SMART_INGEST_THRESHOLD, describesContent } from "./memory-model.mjs";
+import { memoryLimit, describesContent } from "./memory-model.mjs";
 import { findSecret } from "./secret-gate.mjs";
 
 const HISTORY_LANGUAGE = /\b(?:senaste fixar|tidigare rundor|från samma session|tillstånd efter|städ(?:at|ades) samma dag|latest fixes|earlier rounds|from the same session|current status after)\b/iu;
@@ -125,7 +125,7 @@ export function memoryQualityWarnings(row = {}) {
   const warnings = [];
   const add = (code, field) => warnings.push(field ? { code, field } : { code });
 
-  if (content.length >= SMART_INGEST_THRESHOLD) add("oversized-current-memory", "content");
+  if (content.length >= memoryLimit()) add("oversized-current-memory", "content");
 
   if ((metadata.kind || metadata.type) === "task") {
     if (metadata.task_status === "done") add("completed-task-is-current", "task_status");

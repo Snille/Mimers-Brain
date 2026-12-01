@@ -185,7 +185,8 @@ Det viktigaste:
   du granskat dem. Sätt `user_confirmed` bara när du godkänt exakt den texten.
 - **Rätta** med `supersede_thought` i stället för att lägga till ett motsägande
   minne.
-- **Lång text** (1 200 tecken eller mer) går genom `preview_ingest` och
+- **Lång text** (som standard 1 200 tecken eller mer; ägaren ställer in gränsen
+  under Inställningar → Minnespolicy) går genom `preview_ingest` och
   `apply_ingest`.
 
 ## Vad som hör hemma i minnet

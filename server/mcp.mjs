@@ -33,7 +33,7 @@ import {
   OPEN_SCOPE,
   READ_ONLY_SCOPE,
   REVIEW_ACTIONS,
-  SMART_INGEST_THRESHOLD,
+  memoryLimit,
   TASK_STATUSES,
   VAULT_SCOPE,
 } from "./memory-model.mjs";
@@ -189,7 +189,7 @@ export function buildServer(tiers, ctx = {}) {
     },
   }, track("capture_thought", "write", async ({ content, tier, user_confirmed, source_refs, artifact_refs, title }, note) => {
     try {
-      if (content.length >= SMART_INGEST_THRESHOLD)
+      if (content.length >= memoryLimit())
         throw new Error(`Long source text must go through preview_ingest before it is saved`);
       const r = await db.captureThought(tiers, content, {
         tier, origin: "agent", userConfirmed: user_confirmed,
@@ -211,7 +211,7 @@ export function buildServer(tiers, ctx = {}) {
   registerWrite("preview_ingest", {
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     title: "Preview atomic memories",
-    description: `Split source text into proposed standalone memories without writing anything. Use this before saving text longer than ${SMART_INGEST_THRESHOLD} characters.`,
+    description: `Split source text into proposed standalone memories without writing anything. Use this before saving text longer than ${memoryLimit()} characters.`,
     inputSchema: { content: z.string() },
   }, track("preview_ingest", "read", async ({ content }, note) => {
     try {
@@ -298,8 +298,8 @@ export function buildServer(tiers, ctx = {}) {
       },
     }, track("supersede_thought", "write", async ({ old_ids, content, tier, user_confirmed, title }, note) => {
       try {
-        if (content.length >= SMART_INGEST_THRESHOLD)
-          throw new Error(`Long replacement text must be split into atomic memories below ${SMART_INGEST_THRESHOLD} characters`);
+        if (content.length >= memoryLimit())
+          throw new Error(`Long replacement text must be split into atomic memories below ${memoryLimit()} characters`);
         await db.validateSupersession(tiers, old_ids, tier);
         const inherited = await db.supersessionTrust(tiers, old_ids);
         const saved = await db.captureThought(tiers, content, {

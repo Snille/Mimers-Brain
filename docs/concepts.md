@@ -151,7 +151,7 @@ the wrong language with resummarise.mjs"*.
 
 | Field | What it means | Who fills it | What it affects |
 | --- | --- | --- | --- |
-| **Text** (*Content*) | The memory itself. One claim that is understandable years later without the chat around it. Under 1,200 characters. | The writer | Search by meaning and by words. This is what a model reads. |
+| **Text** (*Content*) | The memory itself. One claim that is understandable years later without the chat around it. Under 1,200 characters, or the limit set under Settings → Memory policy. | The writer | Search by meaning and by words. This is what a model reads. |
 | **Title** | A short name, in the same language as the text. | Metadata model; you can change it | Search by meaning, and word matches in the title count extra. Shown in every list. |
 | **Summary** | One or two sentences. Search results show it instead of the whole text. | Metadata model; you can change it | Search by meaning and by words. |
 | **Kind** | What sort of knowledge it is. See the table below. | Metadata model; you can change it | `preference` and `profile` go into the start pack. `task` has a task status. `incident` never gets an age warning. Filter. |

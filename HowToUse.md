@@ -182,7 +182,8 @@ The essentials:
   one subject per memory. Agent-written memories start as pending evidence until
   you review them. Set `user_confirmed` only when you approved that exact text.
 - **Correct** with `supersede_thought` rather than adding a contradicting memory.
-- **Long text** (1,200 characters or more) goes through `preview_ingest` and
+- **Long text** (1,200 characters or more by default; the owner sets the limit
+  under Settings → Memory policy) goes through `preview_ingest` and
   `apply_ingest`.
 
 ## What belongs in the memory

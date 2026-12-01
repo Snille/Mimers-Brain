@@ -7,7 +7,7 @@ test("fallback ingest makes bounded standalone candidates", () => {
   const source = `# Decision\n\nUse the new memory policy.\n\n${"A long verified procedure. ".repeat(120)}`;
   const atoms = fallbackAtoms(source);
   assert.ok(atoms.length >= 2);
-  assert.ok(atoms.every((item) => item.length <= 1800));
+  assert.ok(atoms.every((item) => item.length < 1200));
 });
 
 test("preview validation removes empty and duplicate candidates", () => {

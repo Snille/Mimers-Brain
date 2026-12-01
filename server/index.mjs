@@ -25,7 +25,7 @@ import { timingSafeEqual, createHash } from "node:crypto";
 
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { buildServer } from "./mcp.mjs";
-import { SMART_INGEST_THRESHOLD, refuseLong } from "./memory-model.mjs";
+import { memoryLimit, refuseLong } from "./memory-model.mjs";
 import * as policy from "./memory-policy.mjs";
 import { spec, callTool } from "./openapi.mjs";
 import * as db from "./lib.mjs";
@@ -304,7 +304,7 @@ function connectInfo(req, { tiers, allowUrlKey }) {
     // proxy, which this server has no way to know about.
     readUrl: lanUrl ? `${lanUrl.replace(/:\d+$/, "")}:${PORT_READ}` : null,
     memoryPolicy: policy.memoryPolicy(),
-    smartIngestThreshold: SMART_INGEST_THRESHOLD,
+    smartIngestThreshold: memoryLimit(),
     tools: [
       { name: "search_thoughts", what: "Search by meaning. The important one." },
       { name: "list_thoughts", what: "Recent memories, filtered by kind, status, project, topic, person, system or time" },
@@ -511,6 +511,8 @@ function makeListener(tiers, {
             authed: authOk(req, url, { allowAuthelia, allowReadKey }),
             needsKey: Boolean(ACCESS_KEY) && !allowAuthelia,
             appearance: await appearanceSettings.appearance(),
+            // The memory editors count and warn against the limit in use.
+            smartIngestThreshold: memoryLimit(),
           });
 
         if (path === "/api/login" && req.method === "POST")

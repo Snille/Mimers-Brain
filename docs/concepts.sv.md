@@ -152,7 +152,7 @@ fel språk med resummarise.mjs"*.
 
 | Fält | Vad det betyder | Vem fyller i | Vad det påverkar |
 | --- | --- | --- | --- |
-| **Innehåll** | Själva minnet. Ett påstående som går att förstå om flera år, utan chatten runt omkring. Under 1 200 tecken. | Den som skriver | Sökning på betydelse och på ord. Det är det här en modell läser. |
+| **Innehåll** | Själva minnet. Ett påstående som går att förstå om flera år, utan chatten runt omkring. Under 1 200 tecken, eller den gräns som är inställd under Inställningar → Minnespolicy. | Den som skriver | Sökning på betydelse och på ord. Det är det här en modell läser. |
 | **Titel** | Ett kort namn, på samma språk som texten. | Metadatamodellen; du kan ändra | Sökning på betydelse, och ordträffar i titeln väger extra. Syns i varje lista. |
 | **Sammanfattning** | En eller två meningar. Sökresultat visar den i stället för hela texten. | Metadatamodellen; du kan ändra | Sökning på betydelse och på ord. |
 | **Sort** | Vilken sorts kunskap det är. Se tabellen nedan. | Metadatamodellen; du kan ändra | `preference` och `profile` hamnar i startpaketet. `task` har en uppgiftsstatus. `incident` får aldrig en åldersvarning. Filter. |

@@ -98,7 +98,10 @@
     "pinnedHint": "Alla anslutna modeller läser startpaketet först, en gång per session. Preferenser och profilminnen är med om du inte bockar ur dem. Bara bekräftade minnen visas. Fäst bara det som en modell skulle göra fel utan, i många olika uppgifter; allt annat hittas med sökning.",
     "tierToOpenConfirm": "Minnet lämnar valvet. Det blir läsbart via den öppna porten, även utanför LAN. Fortsätta?",
     "tooLong": "Texten har {length} tecken. Ett minne måste vara kortare än {max} tecken. Korta texten, eller spara den som nytt minne så delas den upp i flera minnen.",
-    "kindAuto": "automatisk"
+    "kindAuto": "automatisk",
+    "count": "{length} tecken · {left} kvar (högst {max})",
+    "countOver": "{length} tecken · {over} för många (högst {max}). Korta texten för att spara.",
+    "countSplit": "{length} tecken · över {max}, så texten delas upp i flera minnen när du sparar."
   },
   "thought": {
     "edit": "Redigera",
@@ -744,6 +747,9 @@
     "saved": "Sparat."
   },
   "memoryPolicy": {
+    "limitTitle": "Längsta minne",
+    "limitDescription": "Ett minne måste vara kortare än så här många tecken. Längre text delas upp i flera minnen. Ett längre minne ger sämre träffar i sökningen och tar mer plats i startpaketet. Standard är {default}. Minnen som redan finns ändras inte om du sänker gränsen. De måste bara kortas när någon redigerar texten nästa gång. Ladda om sidan efter att du sparat.",
+    "limitLabel": "Tecken ({min}–{max})",
     "title": "Minnespolicy",
     "description": "Reglerna som den här hjärnan ger varje klient: när den ska söka, vad den ska spara och hur. Standardtexten är allmän. Skriv en egen för att nämna dig själv vid namn, lägga till regler eller ta bort regler du inte vill ha. Klienter som redan är anslutna får den nya texten i nästa session.",
     "placeholder": "{placeholder} byts mot längden där lång text måste gå via preview_ingest.",

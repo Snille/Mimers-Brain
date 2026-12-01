@@ -36,7 +36,7 @@ import {
   OPEN_SCOPE,
   READ_ONLY_SCOPE,
   REVIEW_ACTIONS,
-  SMART_INGEST_THRESHOLD,
+  memoryLimit,
   TASK_STATUSES,
   VAULT_SCOPE,
 } from "./memory-model.mjs";
@@ -181,7 +181,7 @@ export function toolsFor(tiers, ctx = {}, { writable = true } = {}) {
       },
       async run({ content, tier = "open", user_confirmed = false, source_refs = [], artifact_refs = [], title = "" }) {
         if (!String(content || "").trim()) throw new BadRequest("content is required");
-        if (String(content).length >= SMART_INGEST_THRESHOLD)
+        if (String(content).length >= memoryLimit())
           throw new BadRequest("Long source text must go through preview_ingest before it is saved");
         const r = await db.captureThought(tiers, String(content).trim(), {
           tier, origin: "agent", userConfirmed: user_confirmed,
@@ -212,7 +212,7 @@ export function toolsFor(tiers, ctx = {}, { writable = true } = {}) {
       name: "preview_ingest",
       action: "read",
       summary: "Preview atomic memories",
-      description: `Split source text into proposed standalone memories without writing. Use before saving text longer than ${SMART_INGEST_THRESHOLD} characters.`,
+      description: `Split source text into proposed standalone memories without writing. Use before saving text longer than ${memoryLimit()} characters.`,
       schema: {
         type: "object", required: ["content"],
         properties: { content: str("The verbatim source text") },
@@ -504,8 +504,8 @@ export function toolsFor(tiers, ctx = {}, { writable = true } = {}) {
         if (!Array.isArray(old_ids) || !old_ids.length) throw new BadRequest("old_ids is required");
         const ids = old_ids.map(uuid);
         if (!String(content || "").trim()) throw new BadRequest("content is required");
-        if (String(content).length >= SMART_INGEST_THRESHOLD)
-          throw new BadRequest(`Long replacement text must be split into atomic memories below ${SMART_INGEST_THRESHOLD} characters`);
+        if (String(content).length >= memoryLimit())
+          throw new BadRequest(`Long replacement text must be split into atomic memories below ${memoryLimit()} characters`);
         await db.validateSupersession(tiers, ids, tier);
         const inherited = await db.supersessionTrust(tiers, ids);
         const saved = await db.captureThought(tiers, String(content).trim(), {

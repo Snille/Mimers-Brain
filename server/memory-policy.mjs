@@ -13,9 +13,13 @@
 // and OpenAPI builders stay synchronous. Only the full listener may change it.
 
 import { getSetting, setSetting } from "./lib.mjs";
-import { SMART_INGEST_THRESHOLD } from "./memory-model.mjs";
+import {
+  SMART_INGEST_THRESHOLD, MEMORY_LIMIT_MIN, MEMORY_LIMIT_MAX, memoryLimit, setMemoryLimit, checkMemoryLimit,
+} from "./memory-model.mjs";
 
 const KEY = "memory_policy";
+// The memory limit is its own setting, so a broken policy row cannot reset it.
+const LIMIT_KEY = "memory_limit";
 
 // Written into the text and replaced on every read, so the policy names the
 // threshold the server actually uses even after an owner has edited it.
@@ -52,7 +56,7 @@ export const DEFAULT_SESSION_POLICY = [
 ].join("\n");
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
-const fill = (text) => text.replaceAll(THRESHOLD_PLACEHOLDER, String(SMART_INGEST_THRESHOLD));
+const fill = (text) => text.replaceAll(THRESHOLD_PLACEHOLDER, String(memoryLimit()));
 // Line endings from a browser textarea, trailing space, and nothing else:
 // the owner's wording is theirs.
 const tidy = (value) => String(value ?? "").replace(/\r\n?/g, "\n").trim();
@@ -73,6 +77,9 @@ function accept(value) {
 // At boot, before the listeners open. A broken row means the defaults.
 export async function loadMemoryPolicy() {
   try { stored = accept(JSON.parse(await getSetting(KEY))); } catch { stored = { full: null, short: null }; }
+  // No row, or one out of range, means the default.
+  try { setMemoryLimit(Number(await getSetting(LIMIT_KEY)) || SMART_INGEST_THRESHOLD); }
+  catch { setMemoryLimit(SMART_INGEST_THRESHOLD); }
 }
 
 // For the Settings card: the texts as written (placeholder kept, so a save
@@ -85,12 +92,18 @@ export function policySettings() {
     defaults: { full: DEFAULT_MEMORY_POLICY, short: DEFAULT_SESSION_POLICY },
     limits: { full: FULL_MAX, short: SHORT_MAX },
     placeholder: THRESHOLD_PLACEHOLDER,
+    memoryLimit: {
+      value: memoryLimit(), default: SMART_INGEST_THRESHOLD, min: MEMORY_LIMIT_MIN, max: MEMORY_LIMIT_MAX,
+    },
   };
 }
 
 // A field left out keeps its value; an empty one, or one equal to the
-// default, brings back the default.
-export async function saveMemoryPolicy({ full, short } = {}) {
+// default, brings back the default. memoryLimit is a number in range.
+// Memories saved under a higher limit keep their length when it is lowered;
+// they are only refused when their text is next edited.
+export async function saveMemoryPolicy({ full, short, memoryLimit: limit } = {}) {
+  const newLimit = limit === undefined || limit === null || limit === "" ? null : checkMemoryLimit(limit);
   for (const [name, value, max] of [["full", full, FULL_MAX], ["short", short, SHORT_MAX]]) {
     if (value === undefined || value === null) continue;
     if (typeof value !== "string") throw fail(400, `${name} must be text`);
@@ -107,5 +120,9 @@ export async function saveMemoryPolicy({ full, short } = {}) {
   };
   await setSetting(KEY, JSON.stringify(next));
   stored = next;
+  if (newLimit !== null) {
+    await setSetting(LIMIT_KEY, String(newLimit));
+    setMemoryLimit(newLimit);
+  }
   return policySettings();
 }

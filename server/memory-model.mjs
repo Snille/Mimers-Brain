@@ -20,14 +20,39 @@ export const REVIEW_STATUSES = ["confirmed", "pending", "evidence_only", "reject
 // evidence_only, and hiding the memory would have made it reject by another
 // name. Memories restricted before keep their flags and are counted as such.
 export const REVIEW_ACTIONS = ["confirm", "evidence_only", "stale", "reject"];
+// How long one memory may be: it must stay below this many characters. The
+// owner sets it under Settings -> Memory policy (stored with the policy, see
+// memory-policy.mjs); this module only holds the value, so it stays free of
+// the database. A longer memory searches less precisely and leaves less room
+// in the start pack, so the range is kept narrow.
 export const SMART_INGEST_THRESHOLD = 1200;
+export const MEMORY_LIMIT_MIN = 800;
+export const MEMORY_LIMIT_MAX = 2000;
+let memoryLimitValue = SMART_INGEST_THRESHOLD;
+export const memoryLimit = () => memoryLimitValue;
+
+// A whole number in range, or an error with status 400.
+export function checkMemoryLimit(value) {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < MEMORY_LIMIT_MIN || n > MEMORY_LIMIT_MAX) {
+    const err = new Error(`The memory limit must be a whole number from ${MEMORY_LIMIT_MIN} to ${MEMORY_LIMIT_MAX}`);
+    err.status = 400;
+    throw err;
+  }
+  return n;
+}
+
+export function setMemoryLimit(value) {
+  memoryLimitValue = checkMemoryLimit(value);
+  return memoryLimitValue;
+}
 
 // One limit for every write path that takes whole text from a person: a new
 // memory, a replacement, an edit and a merge. Longer text goes through
 // preview_ingest, which splits it into atomic memories.
 export function refuseLong(content) {
-  if (String(content ?? "").trim().length < SMART_INGEST_THRESHOLD) return;
-  const err = new Error(`Long text must be split into atomic memories below ${SMART_INGEST_THRESHOLD} characters`);
+  if (String(content ?? "").trim().length < memoryLimit()) return;
+  const err = new Error(`Long text must be split into atomic memories below ${memoryLimit()} characters`);
   err.status = 400;
   throw err;
 }

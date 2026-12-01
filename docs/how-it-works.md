@@ -89,7 +89,11 @@ and `people` remain for older clients.
 - **Long text.** Direct writes of 1,200 characters or more are refused on every
   path (capture, supersede, an edit in the web UI and a duplicate merge); long
   source text goes through `preview_ingest`, which proposes atomic memories, and
-  `apply_ingest`, which saves the approved ones.
+  `apply_ingest`, which saves the approved ones. 1,200 is the default: the owner
+  sets the limit from 800 to 2,000 under Settings → Memory policy. The policy
+  text, the tool descriptions, the splitter and the web editors all use the
+  value in force. A longer limit gives less precise search hits and fits fewer
+  memories in the start pack.
 - **Trust.** Memories written by an agent start as pending evidence and are not
   treated as instructions. `review_memory` or the Review page confirms, keeps as
   evidence, marks stale or rejects them. `captured_by` comes from the MCP

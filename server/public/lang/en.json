@@ -98,7 +98,10 @@
     "pinnedHint": "Every connected model reads the digest first, once per session. Preferences and profile memories are included unless unticked. Only confirmed memories are shown. Pin only what a model would get wrong without it, across many different tasks; search finds everything else.",
     "tierToOpenConfirm": "This memory leaves the vault. It becomes readable through the open listener, also from outside the LAN. Continue?",
     "tooLong": "The text has {length} characters. A memory must be shorter than {max} characters. Shorten the text, or save it as a new memory so it is split into several memories.",
-    "kindAuto": "automatic"
+    "kindAuto": "automatic",
+    "count": "{length} characters · {left} left (at most {max})",
+    "countOver": "{length} characters · {over} too many (at most {max}). Shorten the text to save.",
+    "countSplit": "{length} characters · over {max}, so the text is split into several memories when you save."
   },
   "thought": {
     "edit": "Edit",
@@ -744,6 +747,9 @@
     "saved": "Saved."
   },
   "memoryPolicy": {
+    "limitTitle": "Longest memory",
+    "limitDescription": "A memory must be shorter than this many characters. Longer text is split into several memories. A longer memory gives less precise search hits and takes more room in the start pack. The default is {default}. Memories that already exist do not change when you lower the limit. They only have to be shortened when someone next edits the text. Reload the page after you save.",
+    "limitLabel": "Characters ({min}–{max})",
     "title": "Memory policy",
     "description": "The rules this brain gives every client: when to search, what to save and how. The defaults are general. Write your own to name yourself, add rules or remove rules you do not want. Clients that are already connected get the new text in their next session.",
     "placeholder": "{placeholder} is replaced with the length at which long text must go through preview_ingest.",

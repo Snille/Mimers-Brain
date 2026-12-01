@@ -9,6 +9,25 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 import { icon } from "./icons.mjs";
+import { t, currentLanguage } from "./i18n.mjs";
+
+// How the chips are ordered, the same choice in every picker, per browser.
+// The labels are the sidebar lists' own.
+const SORT_KEY = "mimers-project-picker-sort";
+const SORTS = ["countDesc", "countAsc", "alphaAsc", "alphaDesc"];
+function savedSort() {
+  try { const v = localStorage.getItem(SORT_KEY); return SORTS.includes(v) ? v : "countDesc"; }
+  catch { return "countDesc"; }
+}
+
+export function sortProjects(entries, mode) {
+  const alpha = (a, b) => a[0].localeCompare(b[0], currentLanguage(), { sensitivity: "base" });
+  const sorted = [...entries];
+  if (mode === "countAsc") return sorted.sort((a, b) => a[1] - b[1] || alpha(a, b));
+  if (mode === "alphaAsc") return sorted.sort(alpha);
+  if (mode === "alphaDesc") return sorted.sort((a, b) => alpha(b, a));
+  return sorted.sort((a, b) => b[1] - a[1] || alpha(a, b));
+}
 
 let known = null;
 let loading = null;
@@ -30,7 +49,8 @@ function loadProjects() {
 const split = (value) => value.split(",").map((x) => x.trim());
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
-// Every project as a chip in `box`, most used first. With `single`, choosing
+// Every project as a chip in `box`, in the order chosen above it (most used
+// first unless the reader picked another). With `single`, choosing
 // one drops the other. Enter (or, for several, a comma) in `input` adds a new
 // name; typing also narrows the chips. Returns getValue(): the chosen
 // projects as the text the API takes, with anything left in the input.
@@ -38,6 +58,20 @@ export function attachProjectToggles(input, box, chosenAtStart = [], { single = 
   let chosen = [...new Set(chosenAtStart.map((p) => p.trim()).filter(Boolean))];
   if (single) chosen = chosen.slice(0, 1);
   let all = [];
+  let mode = savedSort();
+  // The order, in a small list just before the chips.
+  const order = document.createElement("select");
+  order.className = "facet-sort project-sort";
+  order.title = t("filters.sortLabel");
+  order.setAttribute("aria-label", order.title);
+  order.innerHTML = SORTS.map((m) => `<option value="${m}">${esc(t(`filters.sort.${m}`))}</option>`).join("");
+  order.value = mode;
+  order.onchange = () => {
+    mode = order.value;
+    try { localStorage.setItem(SORT_KEY, mode); } catch { /* storage unavailable */ }
+    draw();
+  };
+  box.before(order);
   const has = (name) => chosen.some((p) => same(p, name));
 
   function choose(name) {
@@ -47,8 +81,8 @@ export function attachProjectToggles(input, box, chosenAtStart = [], { single = 
 
   function draw() {
     const typed = input.value.trim().toLowerCase();
-    const list = [...all];
-    for (const p of chosen) if (!list.some(([n]) => same(n, p))) list.push([p, 0]);
+    const extra = chosen.filter((p) => !all.some(([n]) => same(n, p))).map((p) => [p, 0]);
+    const list = sortProjects([...all, ...extra], mode);
     box.innerHTML = list.filter(([name]) => has(name) || name.toLowerCase().includes(typed))
       .map(([name, n]) =>
         `<button type="button" class="chip${has(name) ? " on" : ""}" data-project="${esc(name)}" aria-pressed="${has(name)}">${icon("folder")} ${esc(name)}${n ? ` <b>${n}</b>` : ""}</button>`).join("");
@@ -76,7 +110,7 @@ export function attachProjectToggles(input, box, chosenAtStart = [], { single = 
 
   draw();
   loadProjects().then((counts) => {
-    all = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    all = Object.entries(counts);
     draw();
   });
   // Text still in the input when the form is saved counts as added.

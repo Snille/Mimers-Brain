@@ -33,6 +33,18 @@ test("each instance keeps its own memory policy, and an empty text brings back t
     const back = await policy.saveMemoryPolicy({ full: "", short: policy.DEFAULT_SESSION_POLICY });
     assert.deepEqual(back.custom, { full: false, short: false });
     assert.equal(JSON.parse(await db.getSetting("memory_policy")).full, null);
+
+    // The memory limit is kept apart, survives a restart, and a bad value
+    // changes nothing, the texts included.
+    assert.equal(back.memoryLimit.value, SMART_INGEST_THRESHOLD);
+    const raised = await policy.saveMemoryPolicy({ memoryLimit: 1500 });
+    assert.equal(raised.memoryLimit.value, 1500);
+    assert.match(policy.memoryPolicy(), /1500 characters/);
+    await assert.rejects(policy.saveMemoryPolicy({ full: "Not saved.", memoryLimit: 5000 }), (err) => err.status === 400);
+    assert.equal(policy.policySettings().custom.full, false);
+    await policy.loadMemoryPolicy();
+    assert.equal(policy.policySettings().memoryLimit.value, 1500);
+    await policy.saveMemoryPolicy({ memoryLimit: SMART_INGEST_THRESHOLD });
   } finally {
     await db.pool.end();
   }

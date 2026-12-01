@@ -6,6 +6,31 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-01 — 0.34.0: a counter, sorted projects and a memory limit you set
+
+The text box of a new or edited memory has a line under it: how many
+characters it has and how many are left. A new memory over the limit says it
+will be split into several; an edited one turns red, because it is refused.
+
+Every project picker (the memory editor, the new-memory dialog, which now has
+the chips too, and a context) has a small list above the chips: most first,
+fewest first, A–Z or Z–A. The browser remembers the choice.
+
+The memory limit is a setting: Settings → Memory policy → Longest memory, from
+800 to 2,000 characters, 1,200 by default. Every write path, the policy text,
+the tool descriptions and the quality warnings use the value in force. Memories
+already longer than a lowered limit stay as they are until their text is next
+edited.
+
+Two faults came out on the way. The splitter asked the model for atoms "below
+1800 characters" while a memory had to stay below 1,200, and `apply_ingest`
+accepted atoms up to 3,600; the preview now cuts a long atom to the limit, and
+apply refuses one that is too long instead of saving it. And the web page never
+got the limit from the server: `/api/config` did not send it, so the editors
+always counted against 1,200. It does now.
+
+---
+
 ## 2026-12-01 — 0.33.3: project chips you click to choose
 
 Under a project field, every project now shows as a chip across the whole

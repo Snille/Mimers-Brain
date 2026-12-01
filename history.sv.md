@@ -6,6 +6,31 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-01 — 0.34.0: en räknare, sorterade projekt och en minnesgräns du ställer in
+
+Textrutan för ett nytt eller redigerat minne har en rad under sig: hur många
+tecken den har och hur många som är kvar. Ett nytt minne över gränsen säger att
+det delas upp i flera; ett redigerat blir rött, eftersom det vägras.
+
+Varje projektväljare (minnesredigeraren, dialogen för nytt minne, som nu också
+har knapparna, och ett sammanhang) har en liten lista ovanför knapparna: flest
+först, minst först, A–Ö eller Ö–A. Webbläsaren kommer ihåg valet.
+
+Minnesgränsen är en inställning: Inställningar → Minnespolicy → Längsta minne,
+från 800 till 2 000 tecken, 1 200 som standard. Alla skrivvägar, policytexten,
+verktygsbeskrivningarna och kvalitetsvarningarna använder det värde som gäller.
+Minnen som redan är längre än en sänkt gräns får vara kvar tills någon
+redigerar texten nästa gång.
+
+Två fel kom fram på vägen. Uppdelaren bad modellen om delar "under 1800 tecken"
+medan ett minne måste vara kortare än 1 200, och `apply_ingest` tog emot delar
+på upp till 3 600 tecken. Nu kortar förhandsvisningen en lång del till gränsen,
+och apply vägrar en för lång del i stället för att spara den. Och webbsidan fick
+aldrig gränsen från servern: `/api/config` skickade den inte, så redigerarna
+räknade alltid mot 1 200. Nu gör den det.
+
+---
+
 ## 2026-12-01 — 0.33.3: projektknappar som du klickar för att välja
 
 Under ett projektfält syns nu alla projekt som knappar över hela bredden, och
