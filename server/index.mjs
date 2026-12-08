@@ -36,6 +36,7 @@ import * as contradictionEval from "./contradiction-eval.mjs";
 import * as appearanceSettings from "./appearance.mjs";
 import * as contexts from "./contexts.mjs";
 import * as media from "./media.mjs";
+import { resourceUsage } from "./resources.mjs";
 import { startMqtt, stopMqtt, mqttStatus, publishNow, publishSoon } from "./mqtt.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -838,6 +839,9 @@ function makeListener(tiers, {
 
         if (path === "/api/recall-traces" && req.method === "GET")
           return json(res, 200, await db.recallTraces(tiers, { limit: 200 }));
+
+        if (path === "/api/resources" && req.method === "GET")
+          return json(res, 200, await resourceUsage());
 
         if (path === "/api/mqtt" && req.method === "GET")
           return json(res, 200, mqttStatus());

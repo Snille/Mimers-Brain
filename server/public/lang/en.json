@@ -230,6 +230,10 @@
         "title": "The brain",
         "description": "Every current memory and what connects it to others. Memories that mean similar things sit in the same region. The more connections, the larger the memory and the deeper inside it sits."
       },
+      "resources": {
+        "title": "Resources",
+        "description": "What Mimers Brain uses of the computer right now: CPU, memory (RAM) and disk. The numbers refresh every ten seconds."
+      },
       "health": {
         "title": "Memory health",
         "description": "What can be trusted and used now, separated from historical and archived records."
@@ -438,6 +442,36 @@
         "person": "People",
         "system": "Systems"
       }
+    },
+    "resources": {
+      "loading": "Measuring resources …",
+      "cpu": "CPU now",
+      "cores": "of {count} cores",
+      "coresLimit": "of {count} cores (limit)",
+      "ram": "RAM",
+      "ofLimit": "of {limit} (limit)",
+      "noLimit": "no limit set",
+      "database": "Database",
+      "connections": "{count} connections",
+      "diskFree": "Free disk",
+      "diskOf": "of {total}",
+      "uptime": "Running",
+      "uptimeDays": "{days} d {hours} h",
+      "uptimeHours": "{hours} h {minutes} min",
+      "ofTotal": "{used} of {total}",
+      "memoryTitle": "Memory (RAM)",
+      "cpuDiskTitle": "CPU and disk",
+      "tablesTitle": "Largest tables",
+      "container": "Container",
+      "process": "Server process",
+      "heap": "JavaScript heap",
+      "host": "Host",
+      "load": "Load 1 · 5 · 15 min",
+      "disk": "Disk",
+      "hostUptime": "Host running",
+      "pool": "Connection pool",
+      "poolText": "{total} open · {idle} idle · {waiting} waiting",
+      "note": "Measured {when}. CPU is measured over 0.3 seconds. The database runs in its own container, so its size comes from PostgreSQL."
     }
   },
   "connect": {

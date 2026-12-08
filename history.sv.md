@@ -6,6 +6,27 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-08 — 0.35.0: vad hjärnan kostar att köra
+
+Sidan Statistik har en ny del, Resurser, mellan 3D-hjärnan och Minneshälsa. Den
+visar CPU just nu, RAM, databasens storlek, ledig disk och hur länge servern har
+varit igång. Tre kort under den visar detaljerna: minne för containern,
+serverprocessen, JavaScript-heapen och värddatorn; CPU för processen och
+containern, belastning, disk och värddatorns drifttid; och de fem största
+tabellerna, anslutningspoolen och PostgreSQL-versionen.
+
+Siffrorna kommer från `/api/resources` och uppdateras var tionde sekund medan
+sidan är öppen. CPU är en takt och mäts därför under 0,3 sekunder i anropet.
+Inne i en container visar `os.totalmem()` fortfarande värddatorn, så
+containerns eget minne och CPU-gräns läses från cgroup v2; utanför Linux visas
+de raderna inte. Databasen körs i en egen container, så dess storlek kommer
+från `pg_database_size` och inte från filsystemet. En stapel blir gul vid 75 %
+och röd vid 90 %. Staplarna för tabeller och heap jämför bara rader med
+varandra och varnar aldrig: en nästan full V8-heap är normal, eftersom den
+växer när den behöver.
+
+---
+
 ## 2026-12-01 — 0.34.1: ordningslistan sitter ovanför projektknapparna
 
 Listan som ordnar projekten stod i formulärets rutnät som en egen ruta, lika

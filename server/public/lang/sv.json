@@ -230,6 +230,10 @@
         "title": "Hjärnan",
         "description": "Alla aktuella minnen och vad som kopplar ihop dem. Minnen som betyder liknande saker hamnar i samma område. Ju fler kopplingar, desto större minne och desto längre in sitter det."
       },
+      "resources": {
+        "title": "Resurser",
+        "description": "Vad Mimers Brain använder av datorn just nu: CPU, minne (RAM) och disk. Siffrorna uppdateras var tionde sekund."
+      },
       "health": {
         "title": "Minneshälsa",
         "description": "Vad som går att lita på och använda nu, skilt från historiska och arkiverade poster."
@@ -438,6 +442,36 @@
         "person": "Personer",
         "system": "System"
       }
+    },
+    "resources": {
+      "loading": "Mäter resurser …",
+      "cpu": "CPU just nu",
+      "cores": "av {count} kärnor",
+      "coresLimit": "av {count} kärnor (gräns)",
+      "ram": "RAM",
+      "ofLimit": "av {limit} (gräns)",
+      "noLimit": "ingen gräns satt",
+      "database": "Databas",
+      "connections": "{count} anslutningar",
+      "diskFree": "Ledig disk",
+      "diskOf": "av {total}",
+      "uptime": "Igång",
+      "uptimeDays": "{days} d {hours} h",
+      "uptimeHours": "{hours} h {minutes} min",
+      "ofTotal": "{used} av {total}",
+      "memoryTitle": "Minne (RAM)",
+      "cpuDiskTitle": "CPU och disk",
+      "tablesTitle": "Största tabellerna",
+      "container": "Containern",
+      "process": "Serverprocessen",
+      "heap": "JavaScript-heap",
+      "host": "Värddatorn",
+      "load": "Belastning 1 · 5 · 15 min",
+      "disk": "Disk",
+      "hostUptime": "Värddatorn igång",
+      "pool": "Anslutningspool",
+      "poolText": "{total} öppna · {idle} lediga · {waiting} väntar",
+      "note": "Mätt {when}. CPU mäts under 0,3 sekunder. Databasen körs i en egen container, så dess storlek kommer från PostgreSQL."
     }
   },
   "connect": {

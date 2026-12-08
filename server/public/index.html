@@ -310,6 +310,9 @@
   .breakdown-meter i { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: var(--accent); }
   .breakdown-row:nth-child(3n+2) .breakdown-meter i { background: var(--ok); }
   .breakdown-row:nth-child(3n) .breakdown-meter i { background: var(--warn); }
+  .resource-row .breakdown-meter i, .resource-row:nth-child(n) .breakdown-meter i { background: var(--accent); }
+  .resource-row.warn .breakdown-meter i { background: var(--warn); }
+  .resource-row.danger .breakdown-meter i { background: var(--danger); }
   .stats-note { border-left: 3px solid var(--accent); padding-left: 10px; }
   .tag.pinned { border-color: var(--accent); color: var(--ink); }
   .editfields .e-pin-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 6px; }

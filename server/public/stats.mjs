@@ -164,6 +164,106 @@ function recallClientTable(recall) {
     </tr>`).join("")}</table>`;
 }
 
+function fmtBytes(bytes) {
+  if (bytes == null || !Number.isFinite(Number(bytes))) return "–";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let value = Number(bytes);
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
+  return `${value.toLocaleString(currentLanguage(), { maximumFractionDigits: value < 10 && unit ? 1 : 0 })} ${units[unit]}`;
+}
+
+function fmtUptime(seconds) {
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor(seconds % 86400 / 3600);
+  const minutes = Math.floor(seconds % 3600 / 60);
+  return days ? t("stats.resources.uptimeDays", { days, hours })
+    : t("stats.resources.uptimeHours", { hours, minutes });
+}
+
+// A meter is a share of a whole; it turns amber at 75 % and red at 90 %.
+// A relative meter only compares rows with each other, so it never warns.
+function meterRow(label, used, total, text, { relative = false } = {}) {
+  const share = total ? Math.min(100, used / total * 100) : null;
+  const tone = share == null || relative ? "" : share >= 90 ? "danger" : share >= 75 ? "warn" : "";
+  return `<div class="breakdown-row resource-row ${tone}">
+    <div class="breakdown-label"><span>${esc(label)}</span><b>${esc(text)}</b></div>
+    ${share == null ? "" : `<div class="breakdown-meter"><i style="width:${Math.max(2, share)}%"></i></div>`}
+  </div>`;
+}
+
+function resourcesView(r) {
+  const used = (a) => a.total - a.free;
+  const ofTotal = (a, b) => t("stats.resources.ofTotal", { used: fmtBytes(a), total: fmtBytes(b) });
+  const container = r.memory.container;
+  const ram = container || { used: r.memory.process.rss, limit: null };
+  const cpuNow = r.cpu.container ?? r.cpu.process;
+  const cpuTone = cpuNow >= 90 ? "danger" : cpuNow >= 75 ? "attention" : "good";
+  const diskShare = r.disk ? used(r.disk) / r.disk.total * 100 : null;
+  const diskTone = diskShare == null ? "" : diskShare >= 90 ? "danger" : diskShare >= 75 ? "attention" : "good";
+  const coreText = t(r.cpu.limited ? "stats.resources.coresLimit" : "stats.resources.cores",
+    { count: Number(r.cpu.cores.toFixed(2)) });
+  const maxTable = Math.max(1, ...r.database.tables.map((x) => x.bytes));
+  return `
+    <div class="kpis">
+      ${kpi(t("stats.resources.cpu"), fmtPercent(cpuNow), coreText, cpuTone)}
+      ${kpi(t("stats.resources.ram"), fmtBytes(ram.used),
+        ram.limit ? t("stats.resources.ofLimit", { limit: fmtBytes(ram.limit) }) : t("stats.resources.noLimit"))}
+      ${kpi(t("stats.resources.database"), fmtBytes(r.database.bytes),
+        t("stats.resources.connections", { count: r.database.connections }))}
+      ${kpi(t("stats.resources.diskFree"), r.disk ? fmtBytes(r.disk.free) : "–",
+        r.disk ? t("stats.resources.diskOf", { total: fmtBytes(r.disk.total) }) : "", diskTone)}
+      ${kpi(t("stats.resources.uptime"), fmtUptime(r.uptime.process), `Node ${r.node}`)}
+    </div>
+    <div class="three">
+      <div class="card"><h3>${esc(t("stats.resources.memoryTitle"))}</h3>
+        ${container ? meterRow(t("stats.resources.container"), container.used, container.limit,
+          container.limit ? ofTotal(container.used, container.limit) : fmtBytes(container.used)) : ""}
+        ${meterRow(t("stats.resources.process"), r.memory.process.rss, container?.limit, fmtBytes(r.memory.process.rss))}
+        ${meterRow(t("stats.resources.heap"), r.memory.process.heapUsed, r.memory.process.heapTotal,
+          ofTotal(r.memory.process.heapUsed, r.memory.process.heapTotal), { relative: true })}
+        ${meterRow(t("stats.resources.host"), used(r.memory.host), r.memory.host.total,
+          ofTotal(used(r.memory.host), r.memory.host.total))}
+      </div>
+      <div class="card"><h3>${esc(t("stats.resources.cpuDiskTitle"))}</h3>
+        ${meterRow(t("stats.resources.process"), r.cpu.process ?? 0, 100, fmtPercent(r.cpu.process))}
+        ${r.cpu.container == null ? "" : meterRow(t("stats.resources.container"), r.cpu.container, 100, fmtPercent(r.cpu.container))}
+        ${r.cpu.load.some(Boolean) ? meterRow(t("stats.resources.load"), 0, 0,
+          r.cpu.load.map((n) => n.toLocaleString(currentLanguage(), { maximumFractionDigits: 2 })).join(" · ")) : ""}
+        ${r.disk ? meterRow(t("stats.resources.disk"), used(r.disk), r.disk.total, ofTotal(used(r.disk), r.disk.total)) : ""}
+        ${meterRow(t("stats.resources.hostUptime"), 0, 0, fmtUptime(r.uptime.host))}
+      </div>
+      <div class="card"><h3>${esc(t("stats.resources.tablesTitle"))}</h3>
+        ${r.database.tables.map((x) => meterRow(x.name, x.bytes, maxTable, fmtBytes(x.bytes), { relative: true })).join("")}
+        ${meterRow(t("stats.resources.pool"), 0, 0, t("stats.resources.poolText", r.database.pool))}
+        ${meterRow("PostgreSQL", 0, 0, r.database.version)}
+      </div>
+    </div>
+    <p class="sub stats-note">${esc(t("stats.resources.note", { when: fmtWhen(r.at) }))}</p>`;
+}
+
+// Loaded after the numbers, like the brain: CPU is measured over a short
+// window, and the rest of the page should not wait for it. It refreshes while
+// the page is open and stops by itself once the page is gone.
+let resourcesTimer = 0;
+async function renderResources(element) {
+  clearTimeout(resourcesTimer);
+  try {
+    const response = await fetch("/api/resources");
+    if (!response.ok) throw new Error(response.statusText);
+    const data = await response.json();
+    if (!element.isConnected) return;
+    element.innerHTML = resourcesView(data);
+  } catch (error) {
+    if (!element.isConnected) return;
+    element.innerHTML = `<div class="err">${esc(error.message)}</div>`;
+  }
+  resourcesTimer = setTimeout(() => {
+    if (element.isConnected && !document.hidden) renderResources(element);
+    else if (element.isConnected) document.addEventListener("visibilitychange", () => renderResources(element), { once: true });
+  }, 10000);
+}
+
 // The brain loads on its own, after the numbers: computing every pair of
 // meanings is the slowest query on the page, and the figures below should not
 // wait for a picture.
@@ -225,6 +325,11 @@ export async function render(element) {
     ${sectionHead(t("stats.sections.brain.title"), t("stats.sections.brain.description"))}
     <button type="button" class="chip brain-toggle ${brainShown() ? "on" : ""}" aria-pressed="${brainShown()}">${esc(t("stats.brain.show"))}</button>
     <div class="card brain-card" id="brain"></div>
+  </section>
+
+  <section class="stats-section">
+    ${sectionHead(t("stats.sections.resources.title"), t("stats.sections.resources.description"))}
+    <div id="resources"><div class="empty">${esc(t("stats.resources.loading"))}</div></div>
   </section>
 
   <section class="stats-section">
@@ -358,6 +463,7 @@ export async function render(element) {
     renderBrain(brain);
   };
   renderBrain(brain);
+  renderResources(root.querySelector("#resources"));
 
   const retention = root.querySelector("#retention");
   if (retention) retention.onchange = async () => {

@@ -276,6 +276,8 @@ the tier split. MCP identifies the **client application** (Claude Code, Codex, a
 ChatGPT connector), never the model inside it, so no model names are shown.
 Through the proxy the page counts only open-listener traffic, so it cannot reveal
 that vault traffic exists.
+The Resources section (`/api/resources`) shows CPU, memory, disk and table
+sizes only. It reads no memory content, so it is the same on every listener.
 
 ## Naming
 

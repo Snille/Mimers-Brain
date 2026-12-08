@@ -6,6 +6,27 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-08 — 0.35.0: what the brain costs to run
+
+The Statistics page has a new section, Resources, between the 3D brain and
+Memory health. It shows CPU now, RAM, the database size, free disk and how long
+the server has run. Three cards below it break that down: memory for the
+container, the server process, the JavaScript heap and the host; CPU for the
+process and the container, the load, the disk and the host's uptime; and the
+five largest tables, the connection pool and the PostgreSQL version.
+
+The numbers come from `/api/resources` and refresh every ten seconds while the
+page is open. CPU is a rate, so it is measured over 0.3 seconds inside the
+request. Inside a container `os.totalmem()` still reports the host, so the
+container's own memory and CPU limit come from cgroup v2; outside Linux those
+rows are left out. The database runs in its own container, so its size comes
+from `pg_database_size` and not from the file system. A meter turns amber at
+75 % and red at 90 %. The table and heap meters only compare rows with each
+other and never warn: a V8 heap close to full is normal, because it grows when
+it needs to.
+
+---
+
 ## 2026-12-01 — 0.34.1: the order list sits above the project chips
 
 The list that orders the projects stood in the form's grid as a cell of its
