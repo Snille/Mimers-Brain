@@ -196,6 +196,28 @@
   .context-boxes { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
   .context-box { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
   .context-box input { width: auto; }
+  /* The Contexts page: one block per context, its heading in view while its
+     memories scroll. The one the reader stands on has the accent edge. */
+  #view-contexts { padding-top: 0; }
+  .context-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 0; }
+  .context-page-head .sub { flex: 1; }
+  .context-group { margin-bottom: 22px; padding-left: 12px; border-left: 3px solid var(--line); }
+  .context-group.on { border-left-color: var(--accent); }
+  .context-group-head {
+    position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 8px 0; margin-bottom: 6px; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .context-name { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: 0; color: var(--ink); }
+  .context-name:hover { filter: none; color: var(--accent-text); }
+  .context-name h2 { margin: 0; font-size: 17px; }
+  .context-group.on .context-name h2 { color: var(--accent-text); }
+  .context-about { flex: 1 1 200px; }
+  .context-fold .fold { width: 14px; height: 14px; transition: rotate .15s; }
+  .context-group.folded .context-fold .fold { rotate: -90deg; }
+  .context-group.folded .context-group-body { display: none; }
+  @media (max-width: 820px) { .context-group-head { position: static; } }
+  #dlg .context-editor { margin-top: 12px; }
+  #dlg .e-pin-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .context-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; margin-top: 8px; }
   .context-form input, .context-form textarea { width: 100%; }
   .context-form .wide { grid-column: 1 / -1; }
@@ -409,6 +431,7 @@
   <div class="sub" id="hostinfo"></div>
   <nav>
     <button data-view="thoughts" class="on" data-i18n="nav.thoughts">Memories</button>
+    <button data-view="contexts" data-i18n="nav.contexts">Contexts</button>
     <button data-view="review" data-i18n="nav.review">Review</button>
     <button data-view="stats" data-i18n="nav.statistics">Statistics</button>
     <button data-view="connect" data-i18n="nav.connect">Connect</button>
@@ -466,6 +489,7 @@
   </section>
 </main>
 
+<section class="content page" id="view-contexts"></section>
 <section class="content page" id="view-stats"></section>
 <section class="content page" id="view-review"></section>
 <section class="content page" id="view-connect"></section>
@@ -520,6 +544,8 @@
     <option value="preference">preference</option>
     <option value="profile">profile</option>
   </select>
+  <label for="dlg-task-status" data-i18n="editor.taskStatus">Task status</label>
+  <select id="dlg-task-status"><option value=""></option><option>pending</option><option>done</option></select>
   <label for="dlg-project" data-i18n="editor.project">Project</label>
   <input type="text" id="dlg-project" placeholder="home-assistant" data-i18n-placeholder="editor.projectNew" />
   <div id="dlg-project-row" class="project-picker"></div>
@@ -530,6 +556,13 @@
   </select>
   <label for="dlg-topics" data-i18n="editor.topics">Topics (comma-separated)</label>
   <input type="text" id="dlg-topics" placeholder="network, proxmox" data-i18n-placeholder="editor.topicsPlaceholder" />
+  <label for="dlg-people" data-i18n="editor.people">People (comma-separated)</label>
+  <input type="text" id="dlg-people" />
+  <label for="dlg-systems" data-i18n="editor.systems">Systems (comma-separated)</label>
+  <input type="text" id="dlg-systems" />
+  <div id="dlg-contexts"></div>
+  <label class="e-pin-row"><input type="checkbox" id="dlg-pinned" /> <span data-i18n="editor.pinned">In the start pack</span></label>
+  <div id="dlg-error"></div>
   <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:18px">
     <button class="ghost" id="dlg-cancel" data-i18n="editor.cancel">Cancel</button>
     <button id="dlg-save" data-i18n="editor.save">Save</button>
@@ -544,13 +577,14 @@ import { copy } from "./clipboard.mjs";
 import { apply as applyAppearance } from "./appearance.mjs";
 import { loadSources as loadMediaSources, mediaEditor, mediaStrip, wireStrip } from "./media.mjs";
 import { contextEditor, contextName, contextsOf, contextTags, loadContexts, setContextPacks } from "./contexts.mjs";
+import { selectedContext } from "./contexts-page.mjs";
 import { attachProjectToggles, setProjects } from "./projects.mjs";
 import { icon, TAG_ICONS } from "./icons.mjs";
 
 await initI18n();
 
 const $ = (s) => document.querySelector(s);
-const state = { filters: {}, mode: "text", q: "", semantic: false };
+const state = { view: "thoughts", filters: {}, mode: "text", q: "", semantic: false };
 const KINDS = ["fact", "reference", "procedure", "decision", "lesson", "incident", "task", "idea", "preference", "profile"];
 const LIFECYCLES = ["current", "superseded", "archived"];
 
@@ -589,8 +623,17 @@ function attachCounter(box, { splits = false } = {}) {
   return update;
 }
 
+// Shown where the reader is: in the open dialog, on the Contexts page, or over
+// the list of memories.
 function showError(msg) {
-  $("#error").innerHTML = msg ? `<div class="err">${esc(msg)}</div>` : "";
+  const html = msg ? `<div class="err">${esc(msg)}</div>` : "";
+  $("#dlg-error").innerHTML = $("#dlg").open ? html : "";
+  if ($("#dlg").open) return;
+  if (state.view === "contexts") {
+    $("#view-contexts > .err")?.remove();
+    $("#view-contexts").insertAdjacentHTML("afterbegin", html);
+    if (msg) $("#view-contexts").scrollTop = 0;
+  } else $("#error").innerHTML = html;
 }
 
 async function api(path, opts) {
@@ -900,6 +943,7 @@ function card(t) {
     button.onclick = async () => {
       try {
         const row = await api(`/api/thoughts/${button.dataset.id}`);
+        if (state.view === "contexts") { el.replaceWith(card(row)); return; }
         $("#list").replaceChildren(card(row));
         $("#headstat").textContent = tr("header.shown", { shown: 1 });
       } catch (e) { showError(e.message); }
@@ -917,7 +961,7 @@ function card(t) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: button.dataset.review }),
         });
-        refresh();
+        reload();
       } catch (e) { button.disabled = false; showError(e.message); }
     };
   }
@@ -1033,7 +1077,7 @@ function card(t) {
     idButton.textContent = tr("thought.copyId");
     idButton.onclick = copyId;
     acts.append(save, cancel, idButton);
-    cancel.onclick = refresh;
+    cancel.onclick = reload;
     save.onclick = async () => {
       // Out of the vault means readable through the open listener, from outside.
       const tier = fields.querySelector(".e-tier")?.value;
@@ -1082,7 +1126,7 @@ function card(t) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        refresh();
+        reload();
       } catch (e) { showError(e.message); save.disabled = false; save.textContent = tr("editor.save"); }
     };
   };
@@ -1115,7 +1159,7 @@ function card(t) {
           button.disabled = true;
           try {
             await api(`/api/changes/${change.id}/restore`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-            refresh();
+            reload();
           } catch (e) { button.disabled = false; showError(e.message); }
         };
         log.appendChild(row);
@@ -1127,7 +1171,7 @@ function card(t) {
     if (!confirm(tr("thought.confirmDelete"))) return;
     try {
       await api(`/api/thoughts/${t.id}`, { method: "DELETE" });
-      refresh();
+      reload();
     } catch (e) { showError(e.message); }
   };
 
@@ -1183,6 +1227,21 @@ function showActiveFilters() {
     all.onclick = () => { state.filters = {}; refresh(); };
     box.append(all);
   }
+}
+
+// Draw the page the reader is on again, after a memory was changed.
+const reload = () => (state.view === "contexts" ? show("contexts") : refresh());
+
+// What the Contexts page shows: each confirmed context with its current memories.
+async function loadContextGroups(limit) {
+  const [list, s] = await Promise.all([
+    loadContexts({ force: true }), api("/api/stats?lifecycle=current"), loadMediaSources()]);
+  setContextPacks(s.contextPacks);
+  setProjects(s.projects);
+  return Promise.all(list.filter((c) => c.status === "confirmed").map(async (context) => {
+    const rows = await api(`/api/thoughts?${new URLSearchParams({ context: context.id, limit })}`);
+    return { context, rows, total: Math.max(rows.length, s.contexts?.[context.id] ?? 0) };
+  }));
 }
 
 async function refresh() {
@@ -1297,29 +1356,92 @@ $("#clear").onclick = () => { state.q = ""; state.filters = {}; $("#q").value = 
 
 let newProject = () => $("#dlg-project").value;
 let newCount = null;
-$("#new").onclick = () => {
-  for (const id of ["#dlg-text", "#dlg-title", "#dlg-summary", "#dlg-project", "#dlg-topics"])
+let newContexts = () => [];
+
+// What a new memory starts with: the context the reader stands on, or the chips
+// in use in the sidebar. A memory has one kind, one task status and one project,
+// so of several chips the first one chosen counts. Lifecycle and review say what
+// has happened to a memory, so a new one does not take them.
+function startValues() {
+  if (state.view === "contexts") {
+    const id = selectedContext();
+    return { contexts: id ? [id] : [], topics: [], people: [], systems: [] };
+  }
+  const taskStatus = chosen("task_status")[0] || "";
+  return {
+    kind: taskStatus ? "task" : chosen("kind")[0] || "",
+    taskStatus,
+    project: chosen("project")[0] || "",
+    topics: chosen("topic"), people: chosen("person"), systems: chosen("system"),
+    contexts: chosen("context"),
+    pinned: chosen("digest").length > 0,
+  };
+}
+
+// Preferences and profile memories are in the start pack without a pin, so the
+// box follows the kind until the reader, or a chip, has set it.
+let pinTouched = false;
+const followKind = () => { if (!pinTouched) $("#dlg-pinned").checked = DIGEST_KINDS.includes($("#dlg-kind").value); };
+$("#dlg-pinned").onchange = () => { pinTouched = true; };
+$("#dlg-kind").addEventListener("change", () => {
+  if ($("#dlg-kind").value !== "task") $("#dlg-task-status").value = "";
+  followKind();
+});
+// Only a task has a task status.
+$("#dlg-task-status").onchange = () => {
+  if (!$("#dlg-task-status").value) return;
+  $("#dlg-kind").value = "task";
+  $("#dlg-kind").dispatchEvent(new Event("change"));
+};
+
+function openNewMemory() {
+  const start = startValues();
+  for (const id of ["#dlg-text", "#dlg-title", "#dlg-summary", "#dlg-project"])
     $(id).value = "";
+  $("#dlg-topics").value = start.topics.join(", ");
+  $("#dlg-people").value = start.people.join(", ");
+  $("#dlg-systems").value = start.systems.join(", ");
+  pinTouched = !!start.pinned;
+  $("#dlg-pinned").checked = pinTouched;
+  $("#dlg-kind").value = start.kind || "";
+  $("#dlg-kind").dispatchEvent(new Event("change"));
+  $("#dlg-task-status").value = start.taskStatus || "";
+  const contextDraft = contextEditor({ contexts: start.contexts });
+  $("#dlg-contexts").replaceChildren(contextDraft.el);
+  newContexts = contextDraft.value;
+  $("#dlg-error").innerHTML = "";
   // Fresh chips each time, so the last memory's project is not still chosen.
   // Clones drop the listeners the last picker put on the field and the row,
   // and the row's old chips and order list with them.
   for (const id of ["#dlg-project", "#dlg-project-row"]) $(id).replaceWith($(id).cloneNode());
-  newProject = attachProjectToggles($("#dlg-project"), $("#dlg-project-row"), [], { single: true });
+  newProject = attachProjectToggles($("#dlg-project"), $("#dlg-project-row"),
+    start.project ? [start.project] : [], { single: true });
   newCount ||= attachCounter($("#dlg-text"), { splits: true });
   newCount();
   $("#dlg").showModal();
   $("#dlg-text").focus();
-};
+}
+$("#new").onclick = openNewMemory;
 $("#dlg-cancel").onclick = () => $("#dlg").close();
 let ingestPreview = null;
 
 function editorMetadata() {
+  const list = (id) => $(id).value.split(",").map((s) => s.trim()).filter(Boolean);
+  const kind = $("#dlg-kind").value;
+  // The same rule as in the editor: a pin for most kinds, a removal for the
+  // kinds that are in the start pack by themselves.
+  const wanted = $("#dlg-pinned").checked, automatic = DIGEST_KINDS.includes(kind);
   return {
     title: $("#dlg-title").value,
     summary: $("#dlg-summary").value,
-    kind: $("#dlg-kind").value,
+    kind,
+    task_status: $("#dlg-task-status").value || undefined,
     project: newProject(),
-    topics: $("#dlg-topics").value.split(",").map((s) => s.trim()).filter(Boolean),
+    topics: list("#dlg-topics"),
+    people: list("#dlg-people"),
+    systems: list("#dlg-systems"),
+    contexts: newContexts(),
+    pinned: wanted === automatic ? undefined : wanted,
   };
 }
 
@@ -1352,7 +1474,7 @@ $("#dlg-save").onclick = async () => {
       }),
     });
     $("#dlg").close();
-    refresh();
+    reload();
   } catch (e) { showError(e.message); }
   finally { btn.disabled = false; btn.textContent = tr("editor.save"); }
 };
@@ -1377,7 +1499,7 @@ $("#ingest-apply").onclick = async () => {
     });
     $("#ingest-dlg").close();
     ingestPreview = null;
-    refresh();
+    reload();
   } catch (e) { showError(e.message); }
   finally { button.disabled = false; }
 };
@@ -1403,6 +1525,7 @@ $("#login-key").onkeydown = (e) => { if (e.key === "Enter") unlock(); };
 // Views. Statistics and Connect are loaded the first time they are opened -
 // there is no reason to fetch either just because someone came to read a memory.
 const views = {
+  contexts: { el: "#view-contexts", mod: "./contexts-page.mjs", loaded: false },
   review: { el: "#view-review", mod: "./review.mjs", loaded: false },
   stats: { el: "#view-stats", mod: "./stats.mjs", loaded: false },
   connect: { el: "#view-connect", mod: "./connect.mjs", loaded: false },
@@ -1410,10 +1533,11 @@ const views = {
 };
 
 async function show(name) {
+  state.view = name;
   for (const b of document.querySelectorAll("nav button"))
     b.classList.toggle("on", b.dataset.view === name);
   $("#view-thoughts").classList.toggle("on", name === "thoughts");
-  $("#new").style.display = name === "thoughts" ? "" : "none";
+  $("#new").style.display = ["thoughts", "contexts"].includes(name) ? "" : "none";
   $("#headstat").style.display = name === "thoughts" ? "" : "none";
 
   // Coming back to the list means reloading it. Review and Statistics already
@@ -1432,7 +1556,7 @@ async function show(name) {
       // itself is only fetched once.
       const m = await import(v.mod);
       v.loaded = true;
-      await m.render(el);
+      await m.render(el, { load: loadContextGroups, card, newMemory: openNewMemory });
     } catch (e) {
       el.innerHTML = `<div class="err">${esc(e.message)}</div>`;
     }

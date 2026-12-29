@@ -15,6 +15,7 @@
   },
   "nav": {
     "thoughts": "Minnen",
+    "contexts": "Sammanhang",
     "review": "Granska",
     "statistics": "Statistik",
     "connect": "Anslut",
@@ -915,6 +916,19 @@
     "tagHint_unused": "I sammanhanget {name}, men inte med i startpaketet. Minnet är inte aktuellt, inte bekräftat eller bara ett belägg.",
     "tag_full": "får inte plats",
     "tag_unused": "används inte"
+  },
+  "contextPage": {
+    "new": "Nytt minne i {name}",
+    "newHint": "Skapa ett minne i det här sammanhanget",
+    "empty": "Inga minnen i det här sammanhanget än.",
+    "cut": "De nyaste {shown} av {total} visas. Öppna Minnen och filtrera på sammanhanget för att söka i det.",
+    "none": "Det finns inga sammanhang än. Lägg till dem under Inställningar.",
+    "select": "Ställ dig på {name}: ett nytt minne hamnar där",
+    "collapse": "Minimera {name}",
+    "expand": "Vik ut {name}",
+    "collapseAll": "Minimera alla",
+    "expandAll": "Vik ut alla",
+    "hint": "Klicka på ett sammanhang för att ställa dig på det. Ett nytt minne hamnar då i det sammanhanget."
   },
   "layout": {
     "resize": "Dra för att ändra sidopanelens bredd"

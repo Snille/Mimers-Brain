@@ -6,6 +6,26 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-29 — 0.36.0: en sida för sammanhang, och nya minnen som tar med dina filter
+
+En ny sida, Sammanhang, ligger mellan Minnen och Granska. Den visar varje
+bekräftat sammanhang med sina aktuella minnen under sig. Alla är utvikta från
+början; varje sammanhang kan minimeras, och webbläsaren minns vilka. Ett klick på
+ett sammanhang ställer dig på det, och ett nytt minne hamnar då där. Högst de 200
+nyaste minnena visas per sammanhang, och sidan säger till när det finns fler.
+
+Under Minnen börjar ett nytt minne med de filter som är valda i sidomenyn: sort,
+uppgiftsstatus, projekt, ämnen, personer, system, sammanhang och startpaketet.
+Rutan har fält för alla, så de går att ändra före sparning. Ett minne har en sort,
+en uppgiftsstatus och ett projekt, så det först valda räknas. Livscykel och
+granskning följer inte med: de säger vad som har hänt med ett minne.
+
+Servern tog tidigare bort `contexts` och `pinned` från varje nytt minne, så att
+ingen agent kunde fästa sina egna ord. Webbformulärets två sparvägar skickar nu
+`readerPins`, som behåller läsarens val. MCP-verktygen har det inte.
+
+---
+
 ## 2026-12-08 — 0.35.0: vad hjärnan kostar att köra
 
 Sidan Statistik har en ny del, Resurser, mellan 3D-hjärnan och Minneshälsa. Den

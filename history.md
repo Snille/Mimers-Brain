@@ -6,6 +6,26 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-29 — 0.36.0: a page for contexts, and new memories that take your filters
+
+A new page, Contexts, sits between Memories and Review. It shows every confirmed
+context with its current memories under it. All are unfolded at first; each folds
+away, and the browser remembers which. A click on a context stands on it, and a
+new memory then goes into that context. At most the 200 newest memories are shown
+per context, and the page says so when there are more.
+
+On Memories, a new memory starts with the filters chosen in the sidebar: kind,
+task status, project, topics, people, systems, context and the start pack. The
+dialog has fields for all of them, so they can be changed before saving. A memory
+has one kind, one task status and one project, so the first one chosen counts.
+Lifecycle and review are not carried over: they say what has happened to a memory.
+
+The server used to drop `contexts` and `pinned` from every new memory, so that no
+agent could pin its own words. The web form's two save routes now pass
+`readerPins`, which keeps what the reader chose. The MCP tools do not have it.
+
+---
+
 ## 2026-12-08 — 0.35.0: what the brain costs to run
 
 The Statistics page has a new section, Resources, between the 3D brain and

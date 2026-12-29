@@ -90,6 +90,18 @@ test("a context takes its memories out of the base and gives them back on reques
       metadata: { title: "Agent memory", kind: "fact", contexts: ["semester"] },
     });
     assert.equal("contexts" in saved.metadata, false);
+    // The web form's save, short or split into several, keeps the reader's choice.
+    const byReader = await db.captureThought(db.ALL, "The reader's own holiday memory.", {
+      metadata: { title: "Holiday memory", summary: "Holiday memory", kind: "fact", contexts: ["semester"], pinned: true },
+      origin: "user", userConfirmed: true, readerPins: true,
+    });
+    assert.deepEqual(byReader.metadata.contexts, ["semester"]);
+    assert.equal(byReader.metadata.pinned, true);
+    const split = await db.applyIngest(db.ALL, {
+      source_content: "A long holiday text.", readerPins: true,
+      candidates: [{ content: "One part of the holiday text.", metadata: { title: "Holiday part", summary: "Holiday part", contexts: ["semester"] } }],
+    });
+    assert.deepEqual(split.memories[0].metadata.contexts, ["semester"]);
 
     // A replacement keeps the contexts of what it replaces.
     const replacement = await insert("Holiday pictures, corrected", { kind: "fact" });

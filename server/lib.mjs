@@ -785,7 +785,7 @@ function refuseOpenSecretRef(content, tier) {
 
 export async function captureThought(tiers, content, {
   tier = "open", metadata, origin = "agent", userConfirmed = false,
-  sourceRefs = [], artifactRefs = [], client = "", title = "",
+  sourceRefs = [], artifactRefs = [], client = "", title = "", readerPins = false,
 } = {}) {
   if (!tiers.includes(tier))
     throw new Error(`This endpoint may not write to tier "${tier}"`);
@@ -824,10 +824,16 @@ export async function captureThought(tiers, content, {
   // the reader's choice on the Thoughts page, never an agent's. An agent able
   // to pin would be able to put words in front of every model that connects.
   // `contexts` is a pin into one context's digest (contexts.mjs), so the same.
+  // Only the web form's routes set `readerPins`, and then only what the form
+  // sent counts, never what the metadata model proposed.
   for (const field of [
     "provenance", "review_status", "can_use_as_instruction", "can_use_as_evidence",
     "requires_user_confirmation", "reviewed_at", "reviewed_by", "captured_by", "pinned", "contexts",
   ]) delete proposed[field];
+  if (readerPins) {
+    if (typeof metadata?.pinned === "boolean") proposed.pinned = metadata.pinned;
+    if (Array.isArray(metadata?.contexts)) proposed.contexts = metadata.contexts;
+  }
   const meta = normaliseMeta(
     proposed,
     content,
@@ -904,7 +910,7 @@ export async function previewIngest(content, { metadata = {}, origin = "user" } 
 
 export async function applyIngest(tiers, {
   source_content, candidates, tier = "open", origin = "user", user_confirmed = false,
-  client = "",
+  client = "", readerPins = false,
 } = {}) {
   if (!tiers.includes(tier)) throw new Error(`This endpoint may not write to tier "${tier}"`);
   const source = String(source_content || "").trim();
@@ -936,7 +942,7 @@ export async function applyIngest(tiers, {
       source_refs: [...new Set([...(atom.metadata?.source_refs || []), `memory:${sourceId}`])],
     };
     const row = await captureThought(tiers, atom.content, {
-      tier, metadata, origin, userConfirmed: origin === "user" || user_confirmed, client,
+      tier, metadata, origin, userConfirmed: origin === "user" || user_confirmed, client, readerPins,
     });
     await linkRelations(tiers, row.id, [sourceId], "derived_from");
     saved.push(row);

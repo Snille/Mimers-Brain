@@ -204,6 +204,11 @@ server" is useful.
 
 ## Editing in the web UI
 
+**+ New memory** starts with the filters chosen in the sidebar on **Memories**, or
+with the context you stand on under **Contexts**. Where a memory has only one value
+(kind, task status, project), the first one chosen counts. The lifecycle and review
+filters are not carried over.
+
 On **Memories**, choose **Edit** in the strip at the bottom of a memory to change its text, title,
 summary, kind, lifecycle, task status, project, topics, people, systems, tier or
 verification date, to pin it into the start pack (`memory_digest`), to tick the

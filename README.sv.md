@@ -172,6 +172,7 @@ för OpenAPI-klienter: `GET /openapi.json` och `POST /tools/<namn>` (med
 | Sida | Till för |
 | --- | --- |
 | **Minnen** | Lista, hybridsökning, filter, granskning av nya agentminnen med hela texten, redigering (på 8790 även flytt av ett minne mellan öppen nivå och valvet), sammanhang och media på ett minne, ändringshistorik med återställning, *Kopiera referens* och *Kopiera GUID* till en chatt, fästa minnen i startpaketet (`memory_digest`) |
+| **Sammanhang** | Varje sammanhang med alla sina aktuella minnen under sig; varje sammanhang kan minimeras, och ett nytt minne hamnar i det du står på |
 | **Granska** | Hur många minnen som väntar på granskning (med länk till dem under Minnen), dubbletter, möjliga motsägelser, sällan till nytta, nyligen raderade |
 | **Statistik** | En 3D-karta över minnet (kan stängas av), resurser (CPU, RAM, disk och databasens storlek), hälsa, hur användbara hämtade minnen är, klientaktivitet, MQTT-status, hur länge kvitton sparas |
 | **Anslut** | Inställningar för varje klient |

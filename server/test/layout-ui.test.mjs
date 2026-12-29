@@ -44,3 +44,22 @@ test("blank fields from the web form are filled in by the metadata model", async
   assert.match(capture, /\.\.\.\(auto \|\| \{\}\), \.\.\.filled,/);
   assert.match(html, /<option value="" data-i18n="editor\.kindAuto">/);
 });
+
+test("Contexts sits between Memories and Review, with its texts in both languages", async () => {
+  assert.match(html, /data-view="thoughts"[^\n]*\n\s*<button data-view="contexts"[^\n]*\n\s*<button data-view="review"/);
+  const page = await readFile(new URL("../public/contexts-page.mjs", import.meta.url), "utf8");
+  const used = [...page.matchAll(/"(contextPage\.\w+)"/g)].map((m) => m[1]);
+  for (const language of ["en", "sv"]) {
+    const messages = JSON.parse(await readFile(new URL(`../public/lang/${language}.json`, import.meta.url), "utf8"));
+    for (const key of ["nav.contexts", ...used])
+      assert.ok(key.split(".").reduce((o, k) => o?.[k], messages), `${language}: ${key}`);
+  }
+});
+
+// An agent must never reach these: the flag belongs to the web form's routes.
+test("only the web routes let a save choose its contexts and pin", async () => {
+  const [index, mcp] = await Promise.all(["index", "mcp"].map((f) =>
+    readFile(new URL(`../${f}.mjs`, import.meta.url), "utf8")));
+  assert.equal(index.match(/readerPins: true/g).length, 2);
+  assert.doesNotMatch(mcp, /readerPins/);
+});

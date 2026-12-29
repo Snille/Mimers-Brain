@@ -15,6 +15,7 @@
   },
   "nav": {
     "thoughts": "Memories",
+    "contexts": "Contexts",
     "review": "Review",
     "statistics": "Statistics",
     "connect": "Connect",
@@ -915,6 +916,19 @@
     "tagHint_unused": "In the context {name}, but not in its start pack. The memory is not current, not confirmed, or evidence only.",
     "tag_full": "does not fit",
     "tag_unused": "not used"
+  },
+  "contextPage": {
+    "new": "New memory in {name}",
+    "newHint": "Create a memory in this context",
+    "empty": "No memories in this context yet.",
+    "cut": "The newest {shown} of {total} are shown. Open Memories and filter on the context to search in it.",
+    "none": "There are no contexts yet. Add them under Settings.",
+    "select": "Stand on {name}: a new memory goes into it",
+    "collapse": "Fold {name}",
+    "expand": "Unfold {name}",
+    "collapseAll": "Fold all",
+    "expandAll": "Unfold all",
+    "hint": "Click a context to stand on it. A new memory then goes into that context."
   },
   "layout": {
     "resize": "Drag to resize the sidebar"

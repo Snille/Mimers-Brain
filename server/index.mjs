@@ -823,7 +823,7 @@ function makeListener(tiers, {
           if (payload.approved !== true)
             return json(res, 400, { error: "The preview must be approved first" });
           const out = await db.applyIngest(tiers, {
-            ...payload, origin: "user", user_confirmed: true, client: whoIs().name,
+            ...payload, origin: "user", user_confirmed: true, client: whoIs().name, readerPins: true,
           });
           note("ui.ingest.apply", "write", { tier: payload.tier || "open", results: out.count + 1 });
           publishSoon();
@@ -893,7 +893,7 @@ function makeListener(tiers, {
           if (!content?.trim()) return json(res, 400, { error: "Empty memory" });
           refuseLong(content);
           const saved = await db.captureThought(tiers, content.trim(), {
-            tier, metadata, origin: "user", userConfirmed: true, client: whoIs().name,
+            tier, metadata, origin: "user", userConfirmed: true, client: whoIs().name, readerPins: true,
           });
           note("ui.capture", "write", { tier: saved.tier, results: 1 });
           publishSoon();
