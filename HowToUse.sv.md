@@ -208,7 +208,7 @@ servern" är användbart.
 ## Redigera i webbgränssnittet
 
 **+ Nytt minne** börjar med de filter du har valt i sidomenyn under **Minnen**, eller
-med det sammanhang du står på under **Sammanhang**. Där ett minne bara har ett värde
+med det sammanhang vars knapp du använder under **Sammanhang**. Där ett minne bara har ett värde
 (sort, uppgiftsstatus, projekt) räknas det först valda. Alla valda projekt följer med
 när **Inställningar → Minnespolicy** tillåter flera per minne. Filtren för livscykel och
 granskning följer inte med.

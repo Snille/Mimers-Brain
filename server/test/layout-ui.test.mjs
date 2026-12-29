@@ -51,7 +51,7 @@ test("Contexts sits between Memories and Review, with its texts in both language
   const used = [...page.matchAll(/"((?:contextPage|contexts)\.\w+)"/g)].map((m) => m[1]);
   for (const language of ["en", "sv"]) {
     const messages = JSON.parse(await readFile(new URL(`../public/lang/${language}.json`, import.meta.url), "utf8"));
-    for (const key of ["nav.contexts", "memoryPolicy.projectsLabel", "memoryPolicy.projectsWhy", "memoryPolicy.projectsDescription", ...used])
+    for (const key of ["nav.contexts", "header.newContext", "memoryPolicy.projectsLabel", "memoryPolicy.projectsWhy", "memoryPolicy.projectsDescription", ...used])
       assert.ok(key.split(".").reduce((o, k) => o?.[k], messages), `${language}: ${key}`);
   }
 });

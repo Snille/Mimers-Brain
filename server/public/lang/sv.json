@@ -22,6 +22,7 @@
     "settings": "Inställningar"
   },
   "header": {
+    "newContext": "+ Nytt sammanhang",
     "fullAccess": "full åtkomst (LAN)",
     "openOnly": "endast öppen nivå",
     "newThought": "+ Nytt minne",
@@ -769,19 +770,23 @@
   },
   "appearance": {
     "title": "Utseende",
-    "description": "Tema och accentfärg för webbgränssnittet, samma i varje webbläsare som öppnar den här hjärnan.",
+    "description": "Tema och färger för webbgränssnittet, samma i varje webbläsare som öppnar den här hjärnan.",
     "themeTitle": "Tema",
     "theme": {
       "dark": "Mörkt",
       "light": "Ljust",
       "system": "Följ systemet"
     },
+    "saveTitle": "Spara-knappar",
+    "saveFollow": "Som accentfärgen",
     "accentTitle": "Accentfärg",
     "custom": "Annan:",
     "reset": "Tillbaka till standard",
     "saved": "Sparat."
   },
   "memoryPolicy": {
+    "edit": "Redigera",
+    "cancel": "Avbryt",
     "projectsTitle": "Projekt per minne",
     "projectsLabel": "Tillåt flera projekt per minne",
     "projectsWhy": "Därför är det avstängt som standard: ett minne kunde tidigare höra till flera projekt, och då gav en sökning för många minnen. Projektet säger vem som äger kunskapen, så ett räcker oftast. Använd ämnen och system för allt annat som minnet handlar om.",
@@ -899,7 +904,7 @@
     "descriptionHint": "En rad som säger till en modell när den ska välja detta sammanhang.",
     "instruction": "Instruktion",
     "instructionHint": "Vad en modell ska göra i detta sammanhang. Till exempel: länka bilder från Immich och spara platser och personer som egna minnen.",
-    "add": "Lägg till sammanhang",
+    "add": "Nytt sammanhang",
     "save": "Spara",
     "saved": "Sparat.",
     "cancel": "Avbryt",
@@ -927,12 +932,11 @@
     "empty": "Inga minnen i det här sammanhanget än.",
     "cut": "De nyaste {shown} av {total} visas. Öppna Minnen och filtrera på sammanhanget för att söka i det.",
     "none": "Det finns inga sammanhang än.",
-    "select": "Ställ dig på {name}: ett nytt minne hamnar där",
     "collapse": "Minimera {name}",
     "expand": "Vik ut {name}",
     "collapseAll": "Minimera alla",
     "expandAll": "Vik ut alla",
-    "hint": "Klicka på ett sammanhang för att ställa dig på det. Ett nytt minne hamnar då i det sammanhanget."
+    "hint": "Varje sammanhang är ett startpaket för en sorts arbete. Klicka på ett namn för att minimera eller vika ut det."
   },
   "layout": {
     "resize": "Dra för att ändra sidopanelens bredd"

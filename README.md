@@ -171,11 +171,11 @@ available as REST for OpenAPI clients: `GET /openapi.json` and
 | Page | What it is for |
 | --- | --- |
 | **Memories** | List, hybrid search, facets, reviewing new agent memories with their whole text, editing (on 8790 also moving a memory between the open tier and the vault), contexts and media on a memory, change history with restore, *Copy reference* and *Copy GUID* for a chat, pinning memories into the start pack |
-| **Contexts** | Every context with all its current memories under it; each folds away, and a new memory goes into the one you stand on. On port 8790 also adding, changing, confirming and deleting contexts |
+| **Contexts** | Every context with all its current memories under it; each folds away, and each has a button for a new memory in it. On port 8790 also adding, changing, confirming and deleting contexts |
 | **Review** | How many memories await review (with a link to them on Memories), duplicates, possible contradictions, rarely useful memories, recently deleted |
 | **Statistics** | A 3D map of the memory (can be switched off), resources (CPU, RAM, disk and database size), health, recall usefulness, client activity, MQTT status, receipt retention |
 | **Connect** | Setup for every client |
-| **Settings** | Port 8790 only: theme and accent colour, the memory policy (with the longest memory and whether a memory may have several projects), providers and keys, models, re-embedding, the four similarity thresholds, media sources, and the recall and contradiction measurements |
+| **Settings** | Port 8790 only: theme, accent colour and the colour of the Save buttons, the memory policy (with the longest memory and whether a memory may have several projects), providers and keys, models, re-embedding, the four similarity thresholds, media sources, and the recall and contradiction measurements |
 
 The UI is served on 8790 (sign in with `MCP_ACCESS_KEY`) and 8791 (open tier,
 behind your authenticator). It loads its text from JSON catalogs, picks the

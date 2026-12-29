@@ -172,11 +172,11 @@ för OpenAPI-klienter: `GET /openapi.json` och `POST /tools/<namn>` (med
 | Sida | Till för |
 | --- | --- |
 | **Minnen** | Lista, hybridsökning, filter, granskning av nya agentminnen med hela texten, redigering (på 8790 även flytt av ett minne mellan öppen nivå och valvet), sammanhang och media på ett minne, ändringshistorik med återställning, *Kopiera referens* och *Kopiera GUID* till en chatt, fästa minnen i startpaketet (`memory_digest`) |
-| **Sammanhang** | Varje sammanhang med alla sina aktuella minnen under sig; varje sammanhang kan minimeras, och ett nytt minne hamnar i det du står på. På port 8790 även att lägga till, ändra, bekräfta och ta bort sammanhang |
+| **Sammanhang** | Varje sammanhang med alla sina aktuella minnen under sig; varje sammanhang kan minimeras, och varje sammanhang har en knapp för ett nytt minne i det. På port 8790 även att lägga till, ändra, bekräfta och ta bort sammanhang |
 | **Granska** | Hur många minnen som väntar på granskning (med länk till dem under Minnen), dubbletter, möjliga motsägelser, sällan till nytta, nyligen raderade |
 | **Statistik** | En 3D-karta över minnet (kan stängas av), resurser (CPU, RAM, disk och databasens storlek), hälsa, hur användbara hämtade minnen är, klientaktivitet, MQTT-status, hur länge kvitton sparas |
 | **Anslut** | Inställningar för varje klient |
-| **Inställningar** | Bara port 8790: tema och accentfärg, minnespolicyn (med längsta minne och om ett minne får ha flera projekt), leverantörer och nycklar, modeller, omindexering, de fyra likhetsgränserna, mediakällor och mätningarna av recall och motsägelser |
+| **Inställningar** | Bara port 8790: tema, accentfärg och färgen på spara-knapparna, minnespolicyn (med längsta minne och om ett minne får ha flera projekt), leverantörer och nycklar, modeller, omindexering, de fyra likhetsgränserna, mediakällor och mätningarna av recall och motsägelser |
 
 Gränssnittet finns på 8790 (logga in med `MCP_ACCESS_KEY`) och 8791 (öppen nivå,
 bakom din autentisering). Texterna laddas från JSON-kataloger, webbläsarens språk

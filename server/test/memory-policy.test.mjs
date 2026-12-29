@@ -94,7 +94,7 @@ test("the Settings page has a Memory policy card in both languages", async () =>
   assert.match(settings, /renderMemoryPolicy/);
   for (const language of ["en", "sv"]) {
     const messages = JSON.parse(await readFile(new URL(`../public/lang/${language}.json`, import.meta.url), "utf8"));
-    for (const key of ["title", "description", "placeholder", "fullTitle", "shortTitle", "save", "reset", "resetConfirm"])
+    for (const key of ["title", "description", "placeholder", "fullTitle", "shortTitle", "save", "edit", "cancel", "reset", "resetConfirm"])
       assert.ok(messages.memoryPolicy[key], `${language}: memoryPolicy.${key}`);
     assert.match(messages.memoryPolicy.placeholder, /\{placeholder\}/);
   }

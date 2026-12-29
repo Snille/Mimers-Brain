@@ -11,15 +11,26 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
 
 let host = null;
 let current = null;
+// The texts being edited, name -> what is typed. A text not in here is locked,
+// so it cannot be changed by mistake; it keeps its draft when the card redraws.
+const drafts = new Map();
 
-function field(name, rows) {
+function field(name, rows, status) {
+  const editing = drafts.has(name);
   const custom = current.custom[name];
   return `
     <h4>${esc(t(`memoryPolicy.${name}Title`))}
       <span class="sub">· ${esc(t(custom ? "memoryPolicy.custom" : "memoryPolicy.default"))}</span></h4>
     <p class="sub">${esc(t(`memoryPolicy.${name}Description`))}</p>
-    <textarea id="policy-${name}" rows="${rows}" maxlength="${current.limits[name]}">${esc(current[name])}</textarea>
-    <div class="sub" id="policy-${name}-count"></div>`;
+    <textarea id="policy-${name}" class="policy-text" rows="${rows}" maxlength="${current.limits[name]}"${editing ? "" : " readonly"}>${esc(editing ? drafts.get(name) : current[name])}</textarea>
+    <div class="policy-foot">
+      ${editing ? `<button type="button" class="small save" data-save-text="${name}">${esc(t("memoryPolicy.save"))}</button>
+      <button type="button" class="ghost small" data-cancel-text="${name}">${esc(t("memoryPolicy.cancel"))}</button>`
+      : `<button type="button" class="ghost small" data-edit-text="${name}">${esc(t("memoryPolicy.edit"))}</button>`}
+      ${name === "full" ? `<button type="button" class="ghost small" id="policy-copy" title="${esc(t("memoryPolicy.copyHint"))}">${esc(t("memoryPolicy.copy"))}</button>` : ""}
+      <span class="sub" id="policy-${name}-count"></span>
+      <span class="sub" id="policy-${name}-status">${esc(status)}</span>
+    </div>`;
 }
 
 // How long one memory may be. Every write path and the splitter use it.
@@ -43,7 +54,9 @@ function projectsField() {
     <p class="sub">${esc(t("memoryPolicy.projectsDescription"))}</p>`;
 }
 
-function draw(status = "") {
+// `where` is the part the status belongs to: "rules", "full", "short" or "all".
+function draw(status = "", where = "rules") {
+  const at = (part) => (part === where ? status : "");
   setMultiProjects(current.multipleProjects);
   host.innerHTML = `
     <div class="card models-card">
@@ -52,13 +65,15 @@ function draw(status = "") {
       <p class="sub">${esc(t("memoryPolicy.placeholder", { placeholder: current.placeholder }))}</p>
       ${limitField()}
       ${projectsField()}
-      ${field("full", 16)}
-      ${field("short", 7)}
+      <div class="policy-foot">
+        <button type="button" class="small save" id="policy-save">${esc(t("memoryPolicy.save"))}</button>
+        <span class="sub" id="policy-rules-status">${esc(at("rules"))}</span>
+      </div>
+      ${field("full", 16, at("full"))}
+      ${field("short", 7, at("short"))}
       <div class="actions model-actions">
-        <button class="small" id="policy-save">${esc(t("memoryPolicy.save"))}</button>
-        <button class="ghost small" id="policy-copy" title="${esc(t("memoryPolicy.copyHint"))}">${esc(t("memoryPolicy.copy"))}</button>
-        <button class="ghost small" id="policy-reset">${esc(t("memoryPolicy.reset"))}</button>
-        <span class="sub" id="policy-status">${esc(status)}</span>
+        <button type="button" class="ghost small" id="policy-reset">${esc(t("memoryPolicy.reset"))}</button>
+        <span class="sub" id="policy-all-status">${esc(at("all"))}</span>
       </div>
     </div>`;
 
@@ -66,11 +81,36 @@ function draw(status = "") {
     const area = host.querySelector(`#policy-${name}`);
     const count = host.querySelector(`#policy-${name}-count`);
     const update = () => { count.textContent = `${area.value.trim().length} / ${current.limits[name]}`; };
-    area.oninput = update;
+    area.oninput = () => { drafts.set(name, area.value); update(); };
     update();
   }
 
-  const save = async (patch, done) => {
+  // The card is drawn again after a change; what is typed or ticked above the
+  // texts but not saved must survive that.
+  const redraw = (status, where) => {
+    const limit = host.querySelector("#policy-limit").value;
+    const several = host.querySelector("#policy-projects").checked;
+    draw(status, where);
+    if (where === "rules") return;
+    host.querySelector("#policy-limit").value = limit;
+    host.querySelector("#policy-projects").checked = several;
+  };
+  for (const b of host.querySelectorAll("[data-edit-text]")) b.onclick = () => {
+    const name = b.dataset.editText;
+    drafts.set(name, current[name]);
+    redraw("", name);
+    host.querySelector(`#policy-${name}`).focus();
+  };
+  for (const b of host.querySelectorAll("[data-cancel-text]")) b.onclick = () => {
+    drafts.delete(b.dataset.cancelText);
+    redraw("", b.dataset.cancelText);
+  };
+  for (const b of host.querySelectorAll("[data-save-text]")) b.onclick = () => {
+    const name = b.dataset.saveText;
+    save({ [name]: host.querySelector(`#policy-${name}`).value }, "memoryPolicy.saved", name);
+  };
+
+  const save = async (patch, done, where) => {
     try {
       const r = await fetch("/api/memory-policy", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch),
@@ -78,17 +118,16 @@ function draw(status = "") {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
       current = d;
-      draw(t(done));
+      for (const name of ["full", "short"]) if (name in patch) drafts.delete(name);
+      redraw(t(done), where);
     } catch (error) {
-      host.querySelector("#policy-status").textContent = error.message;
+      host.querySelector(`#policy-${where}-status`).textContent = error.message;
     }
   };
   host.querySelector("#policy-save").onclick = () => save({
-    full: host.querySelector("#policy-full").value,
-    short: host.querySelector("#policy-short").value,
     memoryLimit: Number(host.querySelector("#policy-limit").value),
     multipleProjects: host.querySelector("#policy-projects").checked,
-  }, "memoryPolicy.saved");
+  }, "memoryPolicy.saved", "rules");
   // For a client that does not take MCP server instructions: paste the full
   // policy into its own global instructions. This used to sit on Connect.
   host.querySelector("#policy-copy").onclick = async (e) => {
@@ -98,12 +137,13 @@ function draw(status = "") {
     setTimeout(() => { b.textContent = was; }, 1400);
   };
   host.querySelector("#policy-reset").onclick = () => {
-    if (confirm(t("memoryPolicy.resetConfirm"))) save({ full: "", short: "" }, "memoryPolicy.restored");
+    if (confirm(t("memoryPolicy.resetConfirm"))) save({ full: "", short: "" }, "memoryPolicy.restored", "all");
   };
 }
 
 export async function renderMemoryPolicy(el) {
   host = el;
+  drafts.clear();
   try {
     const r = await fetch("/api/memory-policy");
     if (!r.ok) throw new Error(`HTTP ${r.status}`);

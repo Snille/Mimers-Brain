@@ -22,6 +22,7 @@
     "settings": "Settings"
   },
   "header": {
+    "newContext": "+ New context",
     "fullAccess": "full access (LAN)",
     "openOnly": "open tier only",
     "newThought": "+ New memory",
@@ -769,19 +770,23 @@
   },
   "appearance": {
     "title": "Appearance",
-    "description": "Theme and accent colour for the web interface, the same in every browser that opens this brain.",
+    "description": "Theme and colours for the web interface, the same in every browser that opens this brain.",
     "themeTitle": "Theme",
     "theme": {
       "dark": "Dark",
       "light": "Light",
       "system": "Follow the system"
     },
+    "saveTitle": "Save buttons",
+    "saveFollow": "Same as the accent",
     "accentTitle": "Accent colour",
     "custom": "Other:",
     "reset": "Back to the defaults",
     "saved": "Saved."
   },
   "memoryPolicy": {
+    "edit": "Edit",
+    "cancel": "Cancel",
     "projectsTitle": "Projects per memory",
     "projectsLabel": "Allow several projects per memory",
     "projectsWhy": "Why this is off by default: a memory used to be able to belong to several projects, and then a search returned too many memories. The project says who owns the knowledge, so one is usually enough. Use topics and systems for everything else a memory is about.",
@@ -899,7 +904,7 @@
     "descriptionHint": "One line that tells a model when to choose this context.",
     "instruction": "Instruction",
     "instructionHint": "What a model must do in this context. For example: link pictures from Immich, and save places and people as their own memories.",
-    "add": "Add context",
+    "add": "New context",
     "save": "Save",
     "saved": "Saved.",
     "cancel": "Cancel",
@@ -927,12 +932,11 @@
     "empty": "No memories in this context yet.",
     "cut": "The newest {shown} of {total} are shown. Open Memories and filter on the context to search in it.",
     "none": "There are no contexts yet.",
-    "select": "Stand on {name}: a new memory goes into it",
     "collapse": "Fold {name}",
     "expand": "Unfold {name}",
     "collapseAll": "Fold all",
     "expandAll": "Unfold all",
-    "hint": "Click a context to stand on it. A new memory then goes into that context."
+    "hint": "Each context is a start pack for one kind of work. Click a name to fold or unfold it."
   },
   "layout": {
     "resize": "Drag to resize the sidebar"

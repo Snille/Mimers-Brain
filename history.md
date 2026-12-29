@@ -6,6 +6,23 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-29 — 0.38.0: locked policy texts and a colour for the Save buttons
+
+Under Settings → Memory policy the full and the short policy are now locked. Each
+has its own Edit button, which turns into Save and Cancel, so a text cannot be
+changed by mistake. Saving one keeps what is typed in the other. The longest memory
+and the projects choice have a Save button of their own.
+
+Settings → Appearance can give every Save button its own colour, next to the
+accent. People had asked for it: the Save button followed the accent and did not
+stand out. The default is still the accent. Every Save button has the class
+`save`, and a test checks that a new one gets it too.
+
+On the Contexts page the button at the top right is now "+ New context" and
+replaces "Add context". Collapse all and expand all are one button. Nobody
+"stands on" a context any more: a new memory in a context is made with that
+context's own button, and a click on its name folds it.
+
 ## 2026-12-29 — 0.37.0: several projects per memory, if you want them
 
 Settings → Memory policy has a new choice, off by default: allow several projects

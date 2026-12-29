@@ -166,7 +166,7 @@ function recallPanel() {
             <input id="recall-duplicate" type="number" step="0.01" min="0.05" max="0.95" value="${esc(th.source.duplicate === "settings" ? th.duplicate : "")}" placeholder="${fixed(th.defaults.duplicate)}" /></label>
           <div class="sub">${esc(t("models.recall.emptyIsDefault"))}</div>
           <div class="actions model-actions">
-            <button id="recall-save">${esc(t("models.save"))}</button>
+            <button id="recall-save" class="save">${esc(t("models.save"))}</button>
             <span class="sub" id="recall-result"></span>
           </div>
         </div>` : ""}
@@ -281,7 +281,7 @@ function drawProviderEditor(p) {
           state.canStoreKeys ? "" : " disabled"} /></label>
         <div class="sub">${esc(state.canStoreKeys ? t("models.providers.keyNote") : t("models.providers.noSettingsKey"))}</div>` : ""}
       <div class="actions model-actions">
-        <button id="provider-save">${esc(t("models.save"))}</button>
+        <button id="provider-save" class="save">${esc(t("models.save"))}</button>
         ${stored ? `<button class="ghost danger" id="provider-clear">${esc(t("models.providers.clear"))}</button>` : ""}
         <span class="sub" id="provider-result"></span>
       </div>
@@ -355,7 +355,7 @@ function drawEditor(name) {
       ${name === "embedding" ? `<p class="sub">${esc(t("models.embeddingWarning"))}</p>` : ""}
       <div class="actions model-actions">
         <button class="ghost" id="model-test">${esc(t("models.test"))}</button>
-        <button id="model-save">${esc(t(name === "embedding" ? "models.startReembed" : "models.save"))}</button>
+        <button id="model-save"${name === "embedding" ? "" : ' class="save"'}>${esc(t(name === "embedding" ? "models.startReembed" : "models.save"))}</button>
         <span class="sub" id="model-result"></span>
       </div>
     </div>`;

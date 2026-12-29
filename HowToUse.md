@@ -205,7 +205,7 @@ server" is useful.
 ## Editing in the web UI
 
 **+ New memory** starts with the filters chosen in the sidebar on **Memories**, or
-with the context you stand on under **Contexts**. Where a memory has only one value
+with the context whose button you use under **Contexts**. Where a memory has only one value
 (kind, task status, project), the first one chosen counts. All chosen projects come
 along when **Settings → Memory policy** allows several per memory. The lifecycle and review
 filters are not carried over.

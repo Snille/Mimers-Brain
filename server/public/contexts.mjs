@@ -109,7 +109,7 @@ export function contextForm(current, { saved, cancelled }) {
         <span class="sub">${esc(t("contexts.instructionHint"))}</span></label>
     </div>
     <div class="actions">
-      <button type="button" class="small c-save">${esc(t("contexts.save"))}</button>
+      <button type="button" class="small save c-save">${esc(t("contexts.save"))}</button>
       <button type="button" class="ghost small c-cancel">${esc(t("contexts.cancel"))}</button>
       <span class="sub c-status"></span>
     </div>`;

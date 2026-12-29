@@ -16,6 +16,8 @@
       root.setAttribute("data-theme", light ? "light" : "dark");
       if (/^#[0-9a-f]{6}$/i.test(a.accent)) root.style.setProperty("--accent", a.accent);
       if (/^#[0-9a-f]{6}$/i.test(a.on)) root.style.setProperty("--on-accent", a.on);
+      if (/^#[0-9a-f]{6}$/i.test(a.save)) root.style.setProperty("--save", a.save);
+      if (/^#[0-9a-f]{6}$/i.test(a.onSave)) root.style.setProperty("--on-save", a.onSave);
     }
   } catch { /* storage unavailable: the defaults stand */ }
 </script>
@@ -197,12 +199,11 @@
   .context-box { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
   .context-box input { width: auto; }
   /* The Contexts page: one block per context, its heading in view while its
-     memories scroll. The one the reader stands on has the accent edge. */
+     memories scroll. */
   #view-contexts { padding-top: 0; }
   .context-page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 0; }
   .context-page-head .sub { flex: 1; }
   .context-group { margin-bottom: 22px; padding-left: 12px; border-left: 3px solid var(--line); }
-  .context-group.on { border-left-color: var(--accent); }
   .context-group-head {
     position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
     padding: 8px 0; margin-bottom: 6px; background: var(--bg); border-bottom: 1px solid var(--line);
@@ -212,7 +213,6 @@
   .context-group-head h2 { margin: 0; font-size: 17px; }
   .context-group.proposed { border-left-color: var(--warn); }
   .context-group-body > .sub { margin-bottom: 8px; }
-  .context-group.on .context-name h2 { color: var(--accent-text); }
   .context-about { flex: 1 1 200px; }
   .context-fold .fold { width: 14px; height: 14px; transition: rotate .15s; }
   .context-group.folded .context-fold .fold { rotate: -90deg; }
@@ -413,6 +413,13 @@
   .choices { display: flex; gap: 16px; flex-wrap: wrap; }
   .choice { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
   .choice input { accent-color: var(--accent); }
+  /* Every Save button. --save is there only when Settings -> Appearance gives
+     them a colour of their own. */
+  button.save { background: var(--save, var(--accent-fill)); color: var(--on-save, var(--on-accent)); }
+  .colour-choices { display: flex; flex-wrap: wrap; gap: 0 48px; }
+  #save-sample { pointer-events: none; }
+  textarea.policy-text[readonly] { background: var(--panel-2); color: var(--muted); cursor: default; }
+  .policy-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 18px; }
   .swatches { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .swatch { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
   .swatch.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--bg) inset; }
@@ -519,7 +526,7 @@
   <div id="ingest-list"></div>
   <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:18px">
     <button class="ghost" id="ingest-cancel" data-i18n="editor.cancel">Cancel</button>
-    <button id="ingest-apply" data-i18n="ingest.apply">Save approved memories</button>
+    <button id="ingest-apply" class="save" data-i18n="ingest.apply">Save approved memories</button>
   </div>
 </dialog>
 
@@ -567,7 +574,7 @@
   <div id="dlg-error"></div>
   <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:18px">
     <button class="ghost" id="dlg-cancel" data-i18n="editor.cancel">Cancel</button>
-    <button id="dlg-save" data-i18n="editor.save">Save</button>
+    <button id="dlg-save" class="save" data-i18n="editor.save">Save</button>
   </div>
 </dialog>
 
@@ -579,7 +586,7 @@ import { copy } from "./clipboard.mjs";
 import { apply as applyAppearance } from "./appearance.mjs";
 import { loadSources as loadMediaSources, mediaEditor, mediaStrip, wireStrip } from "./media.mjs";
 import { contextEditor, contextName, contextsOf, contextTags, loadContexts, setContextPacks } from "./contexts.mjs";
-import { selectedContext } from "./contexts-page.mjs";
+import { newContext } from "./contexts-page.mjs";
 import { memoryProjects, projectsOf, setMultiProjects, setProjects } from "./projects.mjs";
 import { icon, TAG_ICONS } from "./icons.mjs";
 
@@ -1068,7 +1075,7 @@ function card(t) {
     const acts = el.querySelector(".actions");
     acts.innerHTML = "";
     const save = document.createElement("button");
-    save.className = "small";
+    save.className = "small save";
     save.textContent = tr("editor.save");
     const cancel = document.createElement("button");
     cancel.className = "ghost small";
@@ -1361,15 +1368,14 @@ let newProject = () => ({});
 let newCount = null;
 let newContexts = () => [];
 
-// What a new memory starts with: the context the reader stands on, or the chips
+// What a new memory starts with: the context whose button was used, or the chips
 // in use in the sidebar. A memory has one kind, one task status and one project,
 // so of several chips the first one chosen counts. With several projects per
 // memory allowed (Settings -> Memory policy) all the chosen ones come along. Lifecycle and review say what
 // has happened to a memory, so a new one does not take them.
-function startValues() {
-  if (state.view === "contexts") {
-    const id = selectedContext();
-    return { contexts: id ? [id] : [], projects: [], topics: [], people: [], systems: [] };
+function startValues(contextId) {
+  if (contextId) {
+    return { contexts: [contextId], projects: [], topics: [], people: [], systems: [] };
   }
   const taskStatus = chosen("task_status")[0] || "";
   return {
@@ -1398,8 +1404,8 @@ $("#dlg-task-status").onchange = () => {
   $("#dlg-kind").dispatchEvent(new Event("change"));
 };
 
-function openNewMemory() {
-  const start = startValues();
+function openNewMemory(contextId = "") {
+  const start = startValues(contextId);
   for (const id of ["#dlg-text", "#dlg-title", "#dlg-summary", "#dlg-project"])
     $(id).value = "";
   $("#dlg-topics").value = start.topics.join(", ");
@@ -1424,7 +1430,8 @@ function openNewMemory() {
   $("#dlg").showModal();
   $("#dlg-text").focus();
 }
-$("#new").onclick = openNewMemory;
+// The header's button makes what the page is about.
+$("#new").onclick = () => (state.view === "contexts" ? newContext() : openNewMemory());
 $("#dlg-cancel").onclick = () => $("#dlg").close();
 let ingestPreview = null;
 
@@ -1540,7 +1547,9 @@ async function show(name) {
   for (const b of document.querySelectorAll("nav button"))
     b.classList.toggle("on", b.dataset.view === name);
   $("#view-thoughts").classList.toggle("on", name === "thoughts");
-  $("#new").style.display = ["thoughts", "contexts"].includes(name) ? "" : "none";
+  // Contexts are only made on the full listener.
+  $("#new").style.display = name === "thoughts" || (name === "contexts" && state.vault) ? "" : "none";
+  $("#new").textContent = tr(name === "contexts" ? "header.newContext" : "header.newThought");
   $("#headstat").style.display = name === "thoughts" ? "" : "none";
 
   // Coming back to the list means reloading it. Review and Statistics already

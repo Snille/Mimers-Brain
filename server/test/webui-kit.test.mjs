@@ -23,6 +23,18 @@ test("the favicons are the kit's brain on the accent plate", async () => {
   for (const file of ["favicon.ico", "apple-touch-icon.png"]) assert.ok((await readFile(new URL(file, pub))).length > 100, file);
 });
 
+// The Save buttons can have a colour of their own, so a new one needs the class.
+test("every Save button has the save class", () => {
+  let found = 0;
+  for (const text of [html, ...scripts])
+    for (const m of text.matchAll(/<button[^>]*>\$\{esc\(t\("[\w.]+\.save"\)\)\}|<button[^>]*data-i18n="editor\.save"[^>]*>/g)) {
+      found += 1;
+      assert.match(m[0], /class="[^"]*\bsave\b/, m[0]);
+    }
+  assert.ok(found >= 7, String(found));
+  assert.match(html, /button\.save \{ background: var\(--save, var\(--accent-fill\)\)/);
+});
+
 // A missing icon draws nothing and raises no error, so check every name used.
 test("every icon the page uses is in the kit's sprite", () => {
   const used = new Set(Object.values(TAG_ICONS));

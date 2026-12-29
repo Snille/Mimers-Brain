@@ -6,6 +6,23 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-29 — 0.38.0: låsta policytexter och en färg för spara-knapparna
+
+Under Inställningar → Minnespolicy är hela och korta policyn nu låsta. Var och en
+har en egen Redigera-knapp, som byts mot Spara och Avbryt, så att en text inte kan
+ändras av misstag. Den som sparar den ena har kvar det som skrivits i den andra.
+Längsta minne och valet om projekt har en egen Spara-knapp.
+
+Inställningar → Utseende kan ge alla spara-knappar en egen färg, bredvid
+accentfärgen. Användare hade bett om det: knappen följde accenten och stack inte
+ut. Standard är fortfarande accentfärgen. Varje spara-knapp har klassen `save`, och
+ett test kontrollerar att en ny också får den.
+
+På sidan Sammanhang är knappen uppe till höger nu "+ Nytt sammanhang", och den
+ersätter "Lägg till sammanhang". Minimera alla och vik ut alla är en och samma
+knapp. Ingen "står på" ett sammanhang längre: ett nytt minne i ett sammanhang görs
+med sammanhangets egen knapp, och ett klick på namnet minimerar det.
+
 ## 2026-12-29 — 0.37.0: flera projekt per minne, om du vill ha det
 
 Inställningar → Minnespolicy har ett nytt val, avstängt som standard: tillåt flera

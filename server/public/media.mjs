@@ -230,7 +230,7 @@ export async function renderMediaSources(el) {
               <span class="sub">${esc(t("media.sources.keyNote"))}</span></label>
           </div>
           <div class="actions model-actions">
-            <button class="small s-save">${esc(t("media.sources.save"))}</button>
+            <button class="small save s-save">${esc(t("media.sources.save"))}</button>
             <button class="ghost small s-cancel">${esc(t("media.sources.cancel"))}</button>
             <span class="sub s-status">${esc(status)}</span>
           </div>` : `
