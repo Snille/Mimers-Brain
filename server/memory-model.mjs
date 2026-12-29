@@ -31,6 +31,17 @@ export const MEMORY_LIMIT_MAX = 2000;
 let memoryLimitValue = SMART_INGEST_THRESHOLD;
 export const memoryLimit = () => memoryLimitValue;
 
+// Whether a memory may belong to several projects, from the same Settings card.
+// Off by default: with several projects per memory, a search or a project filter
+// returned too many memories.
+let multipleProjectsValue = false;
+export const multipleProjects = () => multipleProjectsValue;
+export const setMultipleProjects = (value) => { multipleProjectsValue = value === true; };
+
+// The projects of a memory that count, the first one first.
+export const projectsOf = (m) => dedupe([
+  m?.project, ...(multipleProjectsValue && Array.isArray(m?.projects) ? m.projects : [])]);
+
 // A whole number in range, or an error with status 400.
 export function checkMemoryLimit(value) {
   const n = Number(value);
@@ -606,9 +617,19 @@ export function normaliseMeta(meta = {}, content = "", defaults = {}) {
 
   // Keep the old facet alive for clients released before the v2 model.
   out.type = clean(out.type) || KIND_TO_TYPE[out.kind] || "observation";
-  // Any text: only the comma separates values in the editor, and a project
-  // is one value. Kept as written, spaces and capitals included.
+  // Any text: only the comma separates values in the editor. Kept as written, spaces and capitals included.
   out.project = clean(out.project) || undefined;
+  // `project` is the first and often the only one. `projects` lists them all,
+  // and is there only when there are several (Settings -> Memory policy). It is
+  // kept while the setting is off, so turning it on again finds it. A `project`
+  // that is not in the list was changed on its own, so it replaces the first.
+  let projects = dedupe(out.projects || []).slice(0, 20);
+  if (out.project) {
+    const known = projects.find((name) => name.toLowerCase() === out.project.toLowerCase());
+    projects = [out.project, ...(known ? projects.filter((name) => name !== known) : projects.slice(1))];
+  } else if (projects.length) out.project = projects[0];
+  if (projects.length > 1) out.projects = projects;
+  else delete out.projects;
   if (!out.project) delete out.project;
 
   out.topics = dedupe(dedupe(out.topics || []).map(canonicalTopic).filter(Boolean));

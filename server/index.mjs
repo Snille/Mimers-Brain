@@ -25,7 +25,7 @@ import { timingSafeEqual, createHash } from "node:crypto";
 
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { buildServer } from "./mcp.mjs";
-import { memoryLimit, refuseLong } from "./memory-model.mjs";
+import { memoryLimit, multipleProjects, refuseLong } from "./memory-model.mjs";
 import * as policy from "./memory-policy.mjs";
 import { spec, callTool } from "./openapi.mjs";
 import * as db from "./lib.mjs";
@@ -319,7 +319,7 @@ function connectInfo(req, { tiers, allowUrlKey }) {
       { name: "get_media", what: "Pictures and links for the media a memory points at" },
       ...(full ? [
         { name: "review_memory", what: "Review trust and allowed use of an agent memory" },
-        { name: "propose_context", what: "Suggest a new context; the user confirms it under Settings" },
+        { name: "propose_context", what: "Suggest a new context; the user confirms it under Contexts" },
         { name: "list_contradictions", what: "Possible contradictions from the Review page, with both texts" },
         { name: "dismiss_contradiction", what: "Mark a pair as not a contradiction, after the user agreed" },
         { name: "list_duplicates", what: "Possible duplicates from the Review page, with both texts" },
@@ -514,6 +514,7 @@ function makeListener(tiers, {
             appearance: await appearanceSettings.appearance(),
             // The memory editors count and warn against the limit in use.
             smartIngestThreshold: memoryLimit(),
+            multipleProjects: multipleProjects(),
           });
 
         if (path === "/api/login" && req.method === "POST")
@@ -730,7 +731,7 @@ function makeListener(tiers, {
         //
         // One start pack per kind of work; see contexts.mjs. Every listener
         // may read the confirmed ones, which the Memories page shows as tags.
-        // Making, confirming and deleting them is Settings, full listener only.
+        // Making, confirming and deleting them is for the full listener only.
         if (path === "/api/contexts" && req.method === "GET") {
           const full = tiers.includes("vault");
           return json(res, 200, await contexts.listContexts({ tiers, all: full, withCounts: full }));

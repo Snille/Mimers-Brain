@@ -51,11 +51,43 @@ test("the sidebar lists each context with a count and filters on it", {
     assert.deepEqual(ids(await db.listThoughts(db.ALL, { context: "draft" })), []);
     assert.deepEqual(ids(await db.textSearch(db.ALL, "Work", { context: "spectrogon" })), [standing]);
 
-    // Several chips in one group: a memory has one project, so two projects
+    // Several chips in one group: two projects
     // mean either; it can name many systems, so two systems mean both. People
     // and systems match in any letter case, as the sidebar counts them.
     const both = await insert("Both systems", { project: "home", systems: ["Home Assistant", "ESPHome"] });
     const ha = await insert("One system", { project: "home", systems: ["home assistant"] });
+    // Several projects on a memory: with the setting off only the first counts,
+    // everywhere; with it on it is found under, and counted in, each of them, and
+    // is in the context of any of them.
+    const policy = await import("../memory-policy.mjs");
+    const shared = await insert("Shared", { kind: "preference", project: "alpha", projects: ["alpha", "spectrogon"] });
+    const seen = async () => {
+      const s = await db.stats(db.ALL, { lifecycle: "current" });
+      return {
+        alpha: ids(await db.listThoughts(db.ALL, { project: "alpha" })).includes(shared),
+        spectrogon: ids(await db.listThoughts(db.ALL, { project: "spectrogon" })).includes(shared),
+        context: ids(await db.listThoughts(db.ALL, { context: "spectrogon" })).includes(shared),
+        base: (await db.pool.query(`SELECT id FROM thoughts WHERE ${contexts.BASE_DIGEST_SQL}`)).rows.some((r) => r.id === shared),
+        counts: [s.projects.alpha, s.projects.spectrogon, s.contexts.spectrogon, s.contextPacks.spectrogon.fits.length],
+        graph: (await db.memoryGraph(db.ALL)).nodes.find((n) => n.id === shared).projects,
+      };
+    };
+    assert.deepEqual(await seen(), { alpha: true, spectrogon: false, context: false, base: true, counts: [1, 2, 1, 1], graph: ["alpha"] });
+    assert.equal((await policy.saveMemoryPolicy({ multipleProjects: true })).multipleProjects, true);
+    assert.deepEqual(await seen(), { alpha: true, spectrogon: true, context: true, base: false, counts: [1, 3, 2, 2], graph: ["alpha", "spectrogon"] });
+    // A replacement inherits them, and a save keeps what the writer chose.
+    const heir = await insert("Shared, rewritten", { project: "guess" });
+    await db.linkSupersession(db.ALL, heir, [shared], { fresh: true });
+    const inherited = (await db.getThought(db.ALL, heir)).metadata;
+    assert.deepEqual([inherited.project, inherited.projects], ["alpha", ["alpha", "spectrogon"]]);
+    const capture = async (text) => (await db.captureThought(db.ALL, text, { metadata: { title: text, summary: text, project: "one", projects: ["one", "two"] } }));
+    const several = await capture("Several projects allowed");
+    assert.deepEqual(several.metadata.projects, ["one", "two"]);
+    await policy.saveMemoryPolicy({ multipleProjects: false });
+    const single = await capture("Only one project allowed");
+    assert.deepEqual([single.metadata.project, single.metadata.projects], ["one", undefined]);
+    await assert.rejects(policy.saveMemoryPolicy({ multipleProjects: "yes" }), (err) => err.status === 400);
+    for (const id of [heir, shared, several.id, single.id]) await db.deleteThought(db.ALL, id);
     const sorted = async (filters) => ids(await db.listThoughts(db.ALL, filters)).sort();
     assert.deepEqual(await sorted({ system: ["Home Assistant", "ESPHome"] }), [both]);
     assert.deepEqual(await sorted({ system: "Home Assistant" }), [both, ha].sort());

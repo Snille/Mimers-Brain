@@ -48,10 +48,10 @@ test("blank fields from the web form are filled in by the metadata model", async
 test("Contexts sits between Memories and Review, with its texts in both languages", async () => {
   assert.match(html, /data-view="thoughts"[^\n]*\n\s*<button data-view="contexts"[^\n]*\n\s*<button data-view="review"/);
   const page = await readFile(new URL("../public/contexts-page.mjs", import.meta.url), "utf8");
-  const used = [...page.matchAll(/"(contextPage\.\w+)"/g)].map((m) => m[1]);
+  const used = [...page.matchAll(/"((?:contextPage|contexts)\.\w+)"/g)].map((m) => m[1]);
   for (const language of ["en", "sv"]) {
     const messages = JSON.parse(await readFile(new URL(`../public/lang/${language}.json`, import.meta.url), "utf8"));
-    for (const key of ["nav.contexts", ...used])
+    for (const key of ["nav.contexts", "memoryPolicy.projectsLabel", "memoryPolicy.projectsWhy", "memoryPolicy.projectsDescription", ...used])
       assert.ok(key.split(".").reduce((o, k) => o?.[k], messages), `${language}: ${key}`);
   }
 });

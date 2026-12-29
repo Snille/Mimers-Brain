@@ -209,7 +209,9 @@
   }
   .context-name { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: 0; color: var(--ink); }
   .context-name:hover { filter: none; color: var(--accent-text); }
-  .context-name h2 { margin: 0; font-size: 17px; }
+  .context-group-head h2 { margin: 0; font-size: 17px; }
+  .context-group.proposed { border-left-color: var(--warn); }
+  .context-group-body > .sub { margin-bottom: 8px; }
   .context-group.on .context-name h2 { color: var(--accent-text); }
   .context-about { flex: 1 1 200px; }
   .context-fold .fold { width: 14px; height: 14px; transition: rotate .15s; }
@@ -578,7 +580,7 @@ import { apply as applyAppearance } from "./appearance.mjs";
 import { loadSources as loadMediaSources, mediaEditor, mediaStrip, wireStrip } from "./media.mjs";
 import { contextEditor, contextName, contextsOf, contextTags, loadContexts, setContextPacks } from "./contexts.mjs";
 import { selectedContext } from "./contexts-page.mjs";
-import { attachProjectToggles, setProjects } from "./projects.mjs";
+import { memoryProjects, projectsOf, setMultiProjects, setProjects } from "./projects.mjs";
 import { icon, TAG_ICONS } from "./icons.mjs";
 
 await initI18n();
@@ -793,7 +795,7 @@ const facetOpen = new Set();
 const PINNABLE = new Set([...document.querySelectorAll(".facet[data-sortable]")].map((f) => f.dataset.facet));
 
 // Several chips can be on in one group. Lifecycle, kind, task status and project
-// show memories with any of them (a memory has one project); topics, people and
+// show memories with any of them; topics, people and
 // systems show memories with all of them (Home Assistant and ESPHome). Review,
 // start pack and context hold one choice. lib.mjs facetSql() does the same.
 const MULTI = new Set(["lifecycle", "kind", "task_status", "project", "topic", "person", "system"]);
@@ -898,7 +900,7 @@ function card(t) {
     m.task_status ? `<span class="tag">${icon(TAG_ICONS.task_status)} ${esc(m.task_status)}</span>` : "",
     m.review_status && m.review_status !== "confirmed" ? `<span class="tag vault">${icon(TAG_ICONS.review)} ${esc(m.review_status)}</span>` : "",
     m.can_use_as_instruction === false ? `<span class="tag">${esc(tr("thought.evidenceOnly"))}</span>` : "",
-    m.project ? `<span class="tag">${icon(TAG_ICONS.project)} ${esc(m.project)}</span>` : "",
+    ...projectsOf(m).map((x) => `<span class="tag">${icon(TAG_ICONS.project)} ${esc(x)}</span>`),
     ...(m.topics || []).map((x) => `<span class="tag">${icon(TAG_ICONS.topic)} ${esc(x)}</span>`),
     ...(m.people || []).map((x) => `<span class="tag">${icon(TAG_ICONS.person)} ${esc(x)}</span>`),
     ...(m.systems || []).map((x) => `<span class="tag">${icon(TAG_ICONS.system)} ${esc(x)}</span>`),
@@ -1053,8 +1055,8 @@ function card(t) {
     el.querySelector(".media-strip")?.remove();
     const mediaDraft = mediaEditor(m.media, { full: state.vault });
     // The start packs, besides the base one, that this memory belongs to.
-    const projectValue = attachProjectToggles(fields.querySelector(".e-project"),
-      fields.querySelector(".e-project-row"), m.project ? [m.project] : [], { single: true });
+    const projectValue = memoryProjects(fields.querySelector(".e-project"),
+      fields.querySelector(".e-project-row"), projectsOf(m));
     const contextDraft = contextEditor(m);
     fields.after(contextDraft.el);
     contextDraft.el.after(mediaDraft.el);
@@ -1101,7 +1103,7 @@ function card(t) {
             kind: fields.querySelector(".e-kind").value,
             lifecycle: fields.querySelector(".e-lifecycle").value,
             task_status: fields.querySelector(".e-task-status").value || undefined,
-            project: projectValue(),
+            ...projectValue(),
             topics: list(".e-topics"),
             people: list(".e-people"),
             systems: list(".e-systems"),
@@ -1238,10 +1240,11 @@ async function loadContextGroups(limit) {
     loadContexts({ force: true }), api("/api/stats?lifecycle=current"), loadMediaSources()]);
   setContextPacks(s.contextPacks);
   setProjects(s.projects);
-  return Promise.all(list.filter((c) => c.status === "confirmed").map(async (context) => {
+  const groups = await Promise.all(list.filter((c) => c.status === "confirmed").map(async (context) => {
     const rows = await api(`/api/thoughts?${new URLSearchParams({ context: context.id, limit })}`);
     return { context, rows, total: Math.max(rows.length, s.contexts?.[context.id] ?? 0) };
   }));
+  return { groups, proposed: list.filter((c) => c.status === "proposed") };
 }
 
 async function refresh() {
@@ -1354,24 +1357,25 @@ $("#mode").onchange = (e) => {
 };
 $("#clear").onclick = () => { state.q = ""; state.filters = {}; $("#q").value = ""; refresh(); };
 
-let newProject = () => $("#dlg-project").value;
+let newProject = () => ({});
 let newCount = null;
 let newContexts = () => [];
 
 // What a new memory starts with: the context the reader stands on, or the chips
 // in use in the sidebar. A memory has one kind, one task status and one project,
-// so of several chips the first one chosen counts. Lifecycle and review say what
+// so of several chips the first one chosen counts. With several projects per
+// memory allowed (Settings -> Memory policy) all the chosen ones come along. Lifecycle and review say what
 // has happened to a memory, so a new one does not take them.
 function startValues() {
   if (state.view === "contexts") {
     const id = selectedContext();
-    return { contexts: id ? [id] : [], topics: [], people: [], systems: [] };
+    return { contexts: id ? [id] : [], projects: [], topics: [], people: [], systems: [] };
   }
   const taskStatus = chosen("task_status")[0] || "";
   return {
     kind: taskStatus ? "task" : chosen("kind")[0] || "",
     taskStatus,
-    project: chosen("project")[0] || "",
+    projects: chosen("project"),
     topics: chosen("topic"), people: chosen("person"), systems: chosen("system"),
     contexts: chosen("context"),
     pinned: chosen("digest").length > 0,
@@ -1414,8 +1418,7 @@ function openNewMemory() {
   // Clones drop the listeners the last picker put on the field and the row,
   // and the row's old chips and order list with them.
   for (const id of ["#dlg-project", "#dlg-project-row"]) $(id).replaceWith($(id).cloneNode());
-  newProject = attachProjectToggles($("#dlg-project"), $("#dlg-project-row"),
-    start.project ? [start.project] : [], { single: true });
+  newProject = memoryProjects($("#dlg-project"), $("#dlg-project-row"), start.projects);
   newCount ||= attachCounter($("#dlg-text"), { splits: true });
   newCount();
   $("#dlg").showModal();
@@ -1436,7 +1439,7 @@ function editorMetadata() {
     summary: $("#dlg-summary").value,
     kind,
     task_status: $("#dlg-task-status").value || undefined,
-    project: newProject(),
+    ...newProject(),
     topics: list("#dlg-topics"),
     people: list("#dlg-people"),
     systems: list("#dlg-systems"),
@@ -1556,7 +1559,7 @@ async function show(name) {
       // itself is only fetched once.
       const m = await import(v.mod);
       v.loaded = true;
-      await m.render(el, { load: loadContextGroups, card, newMemory: openNewMemory });
+      await m.render(el, { load: loadContextGroups, card, newMemory: openNewMemory, reload, showError, canEdit: state.vault });
     } catch (e) {
       el.innerHTML = `<div class="err">${esc(e.message)}</div>`;
     }
@@ -1584,6 +1587,7 @@ $("#hostinfo").textContent =
   tr(cfg.vault ? "header.fullAccess" : "header.openOnly") + (cfg.version ? ` · ${cfg.version}` : "");
 if (!cfg.vault) $("#dlg-tier").querySelector('[value=vault]').disabled = true;
 state.vault = !!cfg.vault;
+setMultiProjects(cfg.multipleProjects);
 // Settings can only be changed on the full listener.
 $('nav [data-view="settings"]').hidden = !cfg.vault;
 

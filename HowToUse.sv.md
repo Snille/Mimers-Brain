@@ -209,7 +209,8 @@ servern" är användbart.
 
 **+ Nytt minne** börjar med de filter du har valt i sidomenyn under **Minnen**, eller
 med det sammanhang du står på under **Sammanhang**. Där ett minne bara har ett värde
-(sort, uppgiftsstatus, projekt) räknas det först valda. Filtren för livscykel och
+(sort, uppgiftsstatus, projekt) räknas det först valda. Alla valda projekt följer med
+när **Inställningar → Minnespolicy** tillåter flera per minne. Filtren för livscykel och
 granskning följer inte med.
 
 Under **Minnen**, välj **Redigera** i remsan längst ner på ett minne för att

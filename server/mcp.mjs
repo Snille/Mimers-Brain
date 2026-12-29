@@ -34,6 +34,7 @@ import {
   READ_ONLY_SCOPE,
   REVIEW_ACTIONS,
   memoryLimit,
+  projectsOf,
   TASK_STATUSES,
   VAULT_SCOPE,
 } from "./memory-model.mjs";
@@ -46,7 +47,7 @@ function render(t, { compact = false } = {}) {
   const bits = [`Kind: ${m.kind || m.type || "unknown"}`];
   if (m.lifecycle && m.lifecycle !== "current") bits.push(`Lifecycle: ${m.lifecycle}`);
   if (m.task_status) bits.push(`Task: ${m.task_status}`);
-  if (m.project) bits.push(`Project: ${m.project}`);
+  if (m.project) bits.push(`Project: ${projectsOf(m).join(", ")}`);
   if (t.tier === "vault") bits.push("TIER: VAULT");
   if (Array.isArray(m.topics) && m.topics.length) bits.push(`Topics: ${m.topics.join(", ")}`);
   if (Array.isArray(m.people) && m.people.length) bits.push(`People: ${m.people.join(", ")}`);
@@ -381,7 +382,7 @@ export function buildServer(tiers, ctx = {}) {
   if (full) registerWrite("propose_context", {
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     title: "Propose a context",
-    description: "Suggest a new context: a kind of work with a start pack of its own, for example a workplace, a hobby or a trip. It is saved as a proposal; the user confirms or changes it on the Settings page, and until then it is not listed or used. Propose one only when the user asks for it or agrees.",
+    description: "Suggest a new context: a kind of work with a start pack of its own, for example a workplace, a hobby or a trip. It is saved as a proposal; the user confirms or changes it on the Contexts page, and until then it is not listed or used. Propose one only when the user asks for it or agrees.",
     inputSchema: {
       name: z.string().describe("Short name, for example Spectrogon or Holiday"),
       description: z.string().default("").describe("One line: when this context applies"),
@@ -392,7 +393,7 @@ export function buildServer(tiers, ctx = {}) {
     try {
       const saved = await contexts.saveContext({ name, description, instruction, projects }, { proposed: true, by: ctx.client });
       note.count = 1;
-      return text(`Proposed context "${saved.name}" (id ${saved.id}). The user confirms it on the Settings page; until then it is not listed or used.`);
+      return text(`Proposed context "${saved.name}" (id ${saved.id}). The user confirms it on the Contexts page; until then it is not listed or used.`);
     } catch (e) { return fail(e); }
   }));
 

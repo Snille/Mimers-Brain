@@ -6,6 +6,26 @@ Vad som byggts, varför, och vad som gick fel på vägen. Nyast överst.
 
 ---
 
+## 2026-12-29 — 0.37.0: flera projekt per minne, om du vill ha det
+
+Inställningar → Minnespolicy har ett nytt val, avstängt som standard: tillåt flera
+projekt per minne. Det är av eftersom ett minne tidigare kunde höra till flera, och
+en sökning då gav för många minnen; det står på kortet. När det är av får ett nytt
+minne det projekt som markerades först i sidomenyn. När det är på får det alla
+markerade, och i redigeringen går det att välja flera.
+
+Ett minne har kvar `project`, det första, som förut, så äldre klienter märker
+ingen skillnad. `projects` listar alla och sparas bara när det finns flera.
+Frågorna läser inställningen själva, så filter, antal, sammanhang och startpaket
+stämmer alltid överens. När valet stängs av döljs de extra projekten utan att tas
+bort. Metadatamodellen föreslår fortfarande högst ett.
+
+Kortet Sammanhang är borta från Inställningar. Sammanhang läggs nu till, ändras,
+tas bort och, när en modell har föreslagit dem, bekräftas på sidan Sammanhang, bara
+på port 8790.
+
+---
+
 ## 2026-12-29 — 0.36.0: en sida för sammanhang, och nya minnen som tar med dina filter
 
 En ny sida, Sammanhang, ligger mellan Minnen och Granska. Den visar varje

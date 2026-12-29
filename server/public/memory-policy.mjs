@@ -4,6 +4,7 @@
 
 import { copy } from "./clipboard.mjs";
 import { t } from "./i18n.mjs";
+import { setMultiProjects } from "./projects.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -32,13 +33,25 @@ function limitField() {
       <input type="number" id="policy-limit" min="${l.min}" max="${l.max}" step="50" value="${l.value}" style="width:8em" /></label>`;
 }
 
+// One project per memory unless the owner wants to try several; the text says why.
+function projectsField() {
+  return `
+    <h4>${esc(t("memoryPolicy.projectsTitle"))}
+      <span class="sub">· ${esc(t(current.multipleProjects ? "memoryPolicy.custom" : "memoryPolicy.default"))}</span></h4>
+    <label class="choice"><input type="checkbox" id="policy-projects"${current.multipleProjects ? " checked" : ""} /> ${esc(t("memoryPolicy.projectsLabel"))}</label>
+    <p class="sub">${esc(t("memoryPolicy.projectsWhy"))}</p>
+    <p class="sub">${esc(t("memoryPolicy.projectsDescription"))}</p>`;
+}
+
 function draw(status = "") {
+  setMultiProjects(current.multipleProjects);
   host.innerHTML = `
     <div class="card models-card">
       <h3>${esc(t("memoryPolicy.title"))}</h3>
       <p class="sub">${esc(t("memoryPolicy.description"))}</p>
       <p class="sub">${esc(t("memoryPolicy.placeholder", { placeholder: current.placeholder }))}</p>
       ${limitField()}
+      ${projectsField()}
       ${field("full", 16)}
       ${field("short", 7)}
       <div class="actions model-actions">
@@ -74,6 +87,7 @@ function draw(status = "") {
     full: host.querySelector("#policy-full").value,
     short: host.querySelector("#policy-short").value,
     memoryLimit: Number(host.querySelector("#policy-limit").value),
+    multipleProjects: host.querySelector("#policy-projects").checked,
   }, "memoryPolicy.saved");
   // For a client that does not take MCP server instructions: paste the full
   // policy into its own global instructions. This used to sit on Connect.

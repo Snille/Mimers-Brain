@@ -782,6 +782,10 @@
     "saved": "Sparat."
   },
   "memoryPolicy": {
+    "projectsTitle": "Projekt per minne",
+    "projectsLabel": "Tillåt flera projekt per minne",
+    "projectsWhy": "Därför är det avstängt som standard: ett minne kunde tidigare höra till flera projekt, och då gav en sökning för många minnen. Projektet säger vem som äger kunskapen, så ett räcker oftast. Använd ämnen och system för allt annat som minnet handlar om.",
+    "projectsDescription": "När det är av får ett nytt minne det projekt som du markerade först i sidomenyn. När det är på får det alla markerade, och du kan välja flera när du redigerar. En modell föreslår fortfarande högst ett. Om du stänger av det igen räknas bara det första projektet i varje minne. De andra finns kvar och kommer tillbaka när du slår på det.",
     "limitTitle": "Längsta minne",
     "limitDescription": "Ett minne måste vara kortare än så här många tecken. Längre text delas upp i flera minnen. Ett längre minne ger sämre träffar i sökningen och tar mer plats i startpaketet. Standard är {default}. Minnen som redan finns ändras inte om du sänker gränsen. De måste bara kortas när någon redigerar texten nästa gång. Ladda om sidan efter att du sparat.",
     "limitLabel": "Tecken ({min}–{max})",
@@ -909,7 +913,7 @@
     "fetchError": "Kunde inte läsa sammanhangen:",
     "editorTitle": "Sammanhang",
     "editorHint": "Ett minne i ett sammanhang finns i det startpaketet, inte i det grundläggande.",
-    "editorNone": "Det finns inga sammanhang. Lägg till dem under Inställningar.",
+    "editorNone": "Det finns inga sammanhang. Lägg till dem på sidan Sammanhang.",
     "tagHint": "I sammanhanget {name}",
     "tagHint_in": "Med i startpaketet för {name}. En modell får minnet när den väljer detta sammanhang.",
     "tagHint_full": "I sammanhanget {name}, men startpaketet är fullt. En modell hittar minnet bara med sökning. Fäst det för att flytta det före andra.",
@@ -922,7 +926,7 @@
     "newHint": "Skapa ett minne i det här sammanhanget",
     "empty": "Inga minnen i det här sammanhanget än.",
     "cut": "De nyaste {shown} av {total} visas. Öppna Minnen och filtrera på sammanhanget för att söka i det.",
-    "none": "Det finns inga sammanhang än. Lägg till dem under Inställningar.",
+    "none": "Det finns inga sammanhang än.",
     "select": "Ställ dig på {name}: ett nytt minne hamnar där",
     "collapse": "Minimera {name}",
     "expand": "Vik ut {name}",

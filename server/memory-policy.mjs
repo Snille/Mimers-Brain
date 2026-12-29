@@ -12,9 +12,11 @@
 // for the whole brain, stored in the database and held in memory so the MCP
 // and OpenAPI builders stay synchronous. Only the full listener may change it.
 
+import { MULTI_PROJECTS_KEY } from "./context-sql.mjs";
 import { getSetting, setSetting } from "./lib.mjs";
 import {
   SMART_INGEST_THRESHOLD, MEMORY_LIMIT_MIN, MEMORY_LIMIT_MAX, memoryLimit, setMemoryLimit, checkMemoryLimit,
+  multipleProjects, setMultipleProjects,
 } from "./memory-model.mjs";
 
 const KEY = "memory_policy";
@@ -80,6 +82,8 @@ export async function loadMemoryPolicy() {
   // No row, or one out of range, means the default.
   try { setMemoryLimit(Number(await getSetting(LIMIT_KEY)) || SMART_INGEST_THRESHOLD); }
   catch { setMemoryLimit(SMART_INGEST_THRESHOLD); }
+  try { setMultipleProjects((await getSetting(MULTI_PROJECTS_KEY)) === "true"); }
+  catch { setMultipleProjects(false); }
 }
 
 // For the Settings card: the texts as written (placeholder kept, so a save
@@ -95,6 +99,7 @@ export function policySettings() {
     memoryLimit: {
       value: memoryLimit(), default: SMART_INGEST_THRESHOLD, min: MEMORY_LIMIT_MIN, max: MEMORY_LIMIT_MAX,
     },
+    multipleProjects: multipleProjects(),
   };
 }
 
@@ -102,7 +107,8 @@ export function policySettings() {
 // default, brings back the default. memoryLimit is a number in range.
 // Memories saved under a higher limit keep their length when it is lowered;
 // they are only refused when their text is next edited.
-export async function saveMemoryPolicy({ full, short, memoryLimit: limit } = {}) {
+export async function saveMemoryPolicy({ full, short, memoryLimit: limit, multipleProjects: several } = {}) {
+  if (several !== undefined && typeof several !== "boolean") throw fail(400, "multipleProjects must be true or false");
   const newLimit = limit === undefined || limit === null || limit === "" ? null : checkMemoryLimit(limit);
   for (const [name, value, max] of [["full", full, FULL_MAX], ["short", short, SHORT_MAX]]) {
     if (value === undefined || value === null) continue;
@@ -123,6 +129,10 @@ export async function saveMemoryPolicy({ full, short, memoryLimit: limit } = {})
   if (newLimit !== null) {
     await setSetting(LIMIT_KEY, String(newLimit));
     setMemoryLimit(newLimit);
+  }
+  if (several !== undefined) {
+    await setSetting(MULTI_PROJECTS_KEY, String(several));
+    setMultipleProjects(several);
   }
   return policySettings();
 }

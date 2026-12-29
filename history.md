@@ -6,6 +6,25 @@ What was built, why, and what went wrong along the way. Newest first.
 
 ---
 
+## 2026-12-29 — 0.37.0: several projects per memory, if you want them
+
+Settings → Memory policy has a new choice, off by default: allow several projects
+per memory. It is off because a memory used to be able to belong to several, and a
+search then returned too many memories; the card says so. When it is off, a new
+memory gets the project marked first in the sidebar. When it is on, it gets all the
+marked ones, and the editor lets you choose several.
+
+A memory keeps `project`, the first one, as before, so older clients see no
+difference. `projects` lists them all and is stored only when there are several.
+The queries read the setting themselves, so filters, counts, contexts and the
+start pack always agree. Turning it off hides the extra projects without removing
+them. The metadata model still proposes at most one.
+
+The Contexts card has left Settings. Contexts are now added, changed, deleted and,
+when a model proposed them, confirmed on the Contexts page, on port 8790 only.
+
+---
+
 ## 2026-12-29 — 0.36.0: a page for contexts, and new memories that take your filters
 
 A new page, Contexts, sits between Memories and Review. It shows every confirmed

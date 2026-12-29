@@ -4,7 +4,7 @@
 // listener the request arrived on - never from a header, a parameter or
 // anything else the caller can influence.
 
-import { BASE_DIGEST_SQL, CONTEXT_COUNTS_SQL, CONTEXT_MEMBER_SQL, CONTEXTS_KEY, IN_CONTEXT_SQL } from "./context-sql.mjs";
+import { BASE_DIGEST_SQL, CONTEXT_COUNTS_SQL, CONTEXT_MEMBER_SQL, CONTEXTS_KEY, IN_CONTEXT_SQL, PROJECTS_SQL } from "./context-sql.mjs";
 import pg from "pg";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
@@ -20,7 +20,9 @@ import {
   LANGUAGE_NAMES,
   differsInLanguage,
   languageOf,
+  multipleProjects,
   normaliseMeta,
+  projectsOf,
 } from "./memory-model.mjs";
 import { fallbackAtoms, normalisePreviewCandidates } from "./smart-ingest.mjs";
 import { semanticAxes } from "./semantic.mjs";
@@ -109,11 +111,10 @@ export async function knownProjects() {
   if (Date.now() - knownProjectsCache.at < KNOWN_PROJECTS_TTL_MS) return knownProjectsCache.names;
   try {
     const { rows } = await pool.query(
-      `SELECT metadata->>'project' AS project, count(*) AS n
-         FROM thoughts
-        WHERE coalesce(metadata->>'project', '') <> ''
+      `SELECT p.name AS project, count(*) AS n
+         FROM thoughts, LATERAL (SELECT DISTINCT jsonb_array_elements_text(${PROJECTS_SQL}) AS name) p
         GROUP BY 1
-        ORDER BY n DESC, project
+        ORDER BY n DESC, 1
         LIMIT $1`,
       [KNOWN_PROJECTS_LIMIT],
     );
@@ -311,9 +312,9 @@ const holdsAnyCase = (field, arg) => `EXISTS (SELECT 1 FROM jsonb_array_elements
      WHERE lower(v) = lower($${arg}))`;
 
 // The sidebar filters, shared by the list, text search and semantic search.
-// A field with one value per memory (lifecycle, kind, task status, project)
-// takes any of the values chosen: a memory has one project, so "both" can only
-// mean "either". A list field (topics, people, systems) takes all of them:
+// A field with one value per memory (lifecycle, kind, task status) takes any of
+// the values chosen, since "both" can only mean "either". So does project, also
+// when a memory may have several. A list field (topics, people, systems) takes all of them:
 // Home Assistant and ESPHome means memories about both.
 function facetSql(args, { lifecycle, kind, taskStatus, project, topic, person, system } = {}) {
   let sql = "";
@@ -326,7 +327,8 @@ function facetSql(args, { lifecycle, kind, taskStatus, project, topic, person, s
   };
   one("kind", kind);
   one("task_status", taskStatus);
-  one("project", project);
+  const projects = asList(project);
+  if (projects.length) sql += ` AND ${PROJECTS_SQL} ?| $${args.push(projects)}::text[]`;
   const topics = asList(topic);
   if (topics.length) sql += ` AND metadata @> $${args.push(JSON.stringify({ topics }))}::jsonb`;
   for (const value of asList(person)) sql += ` AND ${holdsAnyCase("people", args.push(value))}`;
@@ -735,12 +737,15 @@ export async function linkSupersession(tiers, replacementId, oldIds, { fresh = f
       // having no project, the replacement takes theirs. A move to another
       // project is said explicitly (renormalise.mjs --set, or the edit form).
       await client.query(
-        `UPDATE thoughts t SET metadata = CASE WHEN p.project IS NULL THEN t.metadata - 'project'
-                                              ELSE jsonb_set(t.metadata, '{project}', to_jsonb(p.project)) END
+        `UPDATE thoughts t SET metadata = (t.metadata - 'project' - 'projects')
+                || jsonb_strip_nulls(jsonb_build_object('project', p.project, 'projects', p.projects))
            FROM (SELECT min(old.metadata->>'project') AS project,
-                        count(DISTINCT coalesce(old.metadata->>'project', '')) AS variants
+                        (array_agg(old.metadata->'projects'))[1] AS projects,
+                        count(DISTINCT jsonb_build_array(coalesce(old.metadata->>'project', ''), old.metadata->'projects')) AS variants
                    FROM thoughts old WHERE old.id = ANY($2::uuid[])) p
-          WHERE t.id = $1 AND p.variants = 1 AND (t.metadata->>'project') IS DISTINCT FROM p.project`,
+          WHERE t.id = $1 AND p.variants = 1
+            AND ((t.metadata->>'project') IS DISTINCT FROM p.project
+                 OR (t.metadata->'projects') IS DISTINCT FROM p.projects)`,
         [replacementId, ids],
       );
     }
@@ -830,6 +835,10 @@ export async function captureThought(tiers, content, {
     "provenance", "review_status", "can_use_as_instruction", "can_use_as_evidence",
     "requires_user_confirmation", "reviewed_at", "reviewed_by", "captured_by", "pinned", "contexts",
   ]) delete proposed[field];
+  // Several projects are the writer's choice, never the metadata model's guess,
+  // and only while the setting allows them.
+  delete proposed.projects;
+  if (multipleProjects() && Array.isArray(metadata?.projects)) proposed.projects = metadata.projects;
   if (readerPins) {
     if (typeof metadata?.pinned === "boolean") proposed.pinned = metadata.pinned;
     if (Array.isArray(metadata?.contexts)) proposed.contexts = metadata.contexts;
@@ -1828,10 +1837,11 @@ async function memoryHealth(tiers) {
        -- and "docker" as two systems: the page shows both, every total is split
        -- between them, and the JSON cannot even be parsed by a client whose
        -- objects are case-insensitive. Topics and projects need none of this -
-       -- topics come from a closed lower-case vocabulary, and a project is a
-       -- single string written once.
+       -- topics come from a closed lower-case vocabulary, and a project is
+       -- picked from the ones that exist. A memory of two counts in both.
        (SELECT jsonb_object_agg(project, c) FROM (
-          SELECT project, count(*) AS c FROM normalised WHERE project IS NOT NULL GROUP BY project
+          SELECT p.name AS project, count(*) AS c FROM normalised,
+                 LATERAL (SELECT DISTINCT jsonb_array_elements_text(${PROJECTS_SQL}) AS name) p GROUP BY 1
         ) x) AS projects`,
     [tiers, TZ],
   );
@@ -2189,8 +2199,8 @@ export async function stats(tiers, { lifecycle } = {}) {
           FROM (SELECT metadata->>'task_status' AS task_status, count(*) AS c FROM facet
                  WHERE coalesce(metadata->>'task_status', '') <> '' GROUP BY 1) x) AS task_statuses,
        (SELECT jsonb_object_agg(project, c)
-          FROM (SELECT metadata->>'project' AS project, count(*) AS c FROM facet
-                 WHERE coalesce(metadata->>'project', '') <> '' GROUP BY 1) x) AS projects,
+          FROM (SELECT p.name AS project, count(*) AS c FROM facet,
+                       LATERAL (SELECT DISTINCT jsonb_array_elements_text(${PROJECTS_SQL}) AS name) p GROUP BY 1) x) AS projects,
        (SELECT jsonb_object_agg(topic, c)
           FROM (SELECT topic, count(*) AS c
                   FROM (SELECT metadata->'topics' AS arr FROM facet
@@ -2267,7 +2277,7 @@ export async function memoryGraph(tiers, { threshold = GRAPH_THRESHOLD } = {}) {
     `SELECT id, tier,
             coalesce(nullif(metadata->>'title', ''), left(content, 90)) AS title,
             coalesce(nullif(metadata->>'kind', ''), metadata->>'type', 'unknown') AS kind,
-            metadata->>'project' AS project, metadata->>'task_status' AS task_status,
+            metadata->>'project' AS project, metadata->'projects' AS projects, metadata->>'task_status' AS task_status,
             metadata->'topics' AS topics, metadata->'people' AS people, metadata->'systems' AS systems,
             embedding::text AS vector
        FROM thoughts
@@ -2308,7 +2318,7 @@ export async function memoryGraph(tiers, { threshold = GRAPH_THRESHOLD } = {}) {
     threshold: Number(threshold) || GRAPH_THRESHOLD,
     nodes: nodes.map((node) => ({
       id: node.id, tier: node.tier, title: node.title, kind: node.kind,
-      project: node.project || null, task_status: node.task_status || null,
+      project: node.project || null, projects: projectsOf(node), task_status: node.task_status || null,
       // Free-form metadata: a hand-edited row whose topics is not an array
       // must not break the page.
       topics: graphList(node.topics), people: graphList(node.people), systems: graphList(node.systems),

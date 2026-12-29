@@ -1,4 +1,4 @@
-import { memoryLimit, describesContent } from "./memory-model.mjs";
+import { memoryLimit, describesContent, projectsOf } from "./memory-model.mjs";
 import { findSecret } from "./secret-gate.mjs";
 
 const HISTORY_LANGUAGE = /\b(?:senaste fixar|tidigare rundor|från samma session|tillstånd efter|städ(?:at|ades) samma dag|latest fixes|earlier rounds|from the same session|current status after)\b/iu;
@@ -162,9 +162,9 @@ export function memoryQualityWarnings(row = {}) {
   if (summary && flat.startsWith(summary) && flat.length > summary.length && !/[.!?…)]$/u.test(summary))
     add("summary-looks-cut", "summary");
 
-  const project = slug(metadata.project);
+  const projects = projectsOf(metadata).map(slug).filter(Boolean);
   const owners = workspaceOwners(content);
-  if (project && owners.length && !owners.some((owner) => relatedFolder(project, owner)))
+  if (projects.length && owners.length && !owners.some((owner) => projects.some((project) => relatedFolder(project, owner))))
     add("project-differs-from-workspace-path", "project");
 
   return warnings;

@@ -74,14 +74,17 @@ if (missing.length) throw new Error(`Unknown memory ids: ${missing.join(", ")}`)
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 const proposed = rows.map((row) => {
-  const old = row.metadata || {};
+  const old = { ...(row.metadata || {}) };
+  // A stated project is the memory's only one.
+  if ("project" in overrides) delete old.projects;
   const normalised = normaliseMeta({ ...old, ...overrides }, row.content);
   const next = { ...old };
   const touched = [...FACETS, ...Object.keys(overrides)];
   for (const facet of touched) next[facet] = normalised[facet];
   // normaliseMeta drops an empty project entirely, so mirror that here.
   if (next.project === undefined) delete next.project;
-  const fields = touched.filter((facet) => !same(old[facet], next[facet]));
+  const fields = touched.filter((facet) => !same(row.metadata?.[facet], next[facet]));
+  if (!same(row.metadata?.projects, next.projects)) fields.push("projects");
   return { row, next, fields };
 });
 

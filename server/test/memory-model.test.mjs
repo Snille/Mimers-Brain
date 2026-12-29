@@ -95,6 +95,17 @@ test("normalises topic aliases and keeps the legacy type", () => {
   assert.deepEqual(meta.topics, ["tokentracker", "network"]);
 });
 
+test("a memory can hold several projects, the first one also as project", () => {
+  const of = (meta) => { const m = normaliseMeta(meta, "Some text."); return [m.project, m.projects]; };
+  assert.deepEqual(of({ projects: ["a", "b", "A"] }), ["a", ["a", "b"]]);
+  assert.deepEqual(of({ project: "b", projects: ["a", "b"] }), ["b", ["b", "a"]]);
+  // One project is stored as before, without a list.
+  assert.deepEqual(of({ project: "a", projects: ["a"] }), ["a", undefined]);
+  // A client that knows only `project` replaced the first one.
+  assert.deepEqual(of({ project: "c", projects: ["a", "b"] }), ["c", ["c", "b"]]);
+  assert.deepEqual(of({ project: "", projects: [] }), [undefined, undefined]);
+});
+
 test("topics and projects keep any text a reader writes, spaces included", () => {
   const meta = normaliseMeta({
     topics: ["Very specific device quirk", "very specific device quirk", "Nätverk"],

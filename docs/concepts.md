@@ -113,7 +113,7 @@ policy and the memories that it should know before it does anything. That is the
 A **context** is a start pack for one kind of work, for example *Spectrogon*
 (work) or *Personal*. When a model's task fits a context, it asks for that
 context too. Those memories win where they differ from the base pack. Contexts
-are set up under **Settings → Contexts**.
+are set up on the **Contexts** page.
 
 ```mermaid
 flowchart TD
@@ -157,7 +157,7 @@ the wrong language with resummarise.mjs"*.
 | **Kind** | What sort of knowledge it is. See the table below. | Metadata model; you can change it | `preference` and `profile` go into the start pack. `task` has a task status. `incident` never gets an age warning. Filter. |
 | **Lifecycle** | `current`: valid now, search finds it. `superseded`: replaced by a newer memory, kept as history. `archived`: no longer needed, kept, but search does not find it. | `current` by default; `superseded` is set by a correction | Whether search and the start pack see it at all. |
 | **Task status** | `pending` or `done`. Only for kind `task`. | The writer | Filter. Lets a model find what is left to do. |
-| **Project** | The **one** repository or service that owns this knowledge. Example: `mimers-brain`. Never the client that wrote it. | Metadata model; you can change it, picking from the existing projects listed under the field | Filter in search and lists. A context can claim a project: then that project's standing memories go into the context's start pack. |
+| **Project** | The **one** repository or service that owns this knowledge. Example: `mimers-brain`. Never the client that wrote it. **Settings → Memory policy** can allow several; that is off by default, because searches then returned too many memories. | Metadata model; you can change it, picking from the existing projects listed under the field | Filter in search and lists. A context can claim a project: then that project's standing memories go into the context's start pack. |
 | **Topics** | **Several** broad subjects, for browsing. Example: `mimers-brain, backup`. There is a settled list (network, docker, security, home-assistant …); known synonyms land on its spelling, but any text is allowed. | Metadata model; you can change them | Filter and overview only. |
 | **People** | Humans the memory is about. Only real people: a name is kept only if it is a known person or written in the text. | Metadata model; you can change them | Filter only. |
 | **Systems** | Named technical things: programs, containers, scripts, devices, accounts. Example: `Mimers Brain, valv-app, resummarise.mjs, backup.sh`. | Metadata model; you can change them | Filter only. |
@@ -243,7 +243,7 @@ flowchart LR
 | Verified date | Resets the 180-day age warning. |
 | Review status to confirmed | It ranks a little higher, can be read as an instruction, and can enter a start pack. |
 | The embedding model (Settings) | Every memory gets a new vector in the background. The search thresholds belong to the model, so they change with it. |
-| A context's projects (Settings) | Standing memories of those projects move from the base start pack to that context. |
+| A context's projects (Contexts page) | Standing memories of those projects move from the base start pack to that context. |
 
 ## Words used in the brain
 

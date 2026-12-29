@@ -37,6 +37,7 @@ import {
   READ_ONLY_SCOPE,
   REVIEW_ACTIONS,
   memoryLimit,
+  projectsOf,
   TASK_STATUSES,
   VAULT_SCOPE,
 } from "./memory-model.mjs";
@@ -60,6 +61,7 @@ function memory(t) {
     lifecycle: m.lifecycle || "current",
     task_status: m.task_status || null,
     project: m.project || null,
+    projects: projectsOf(m),
     type: m.type || null,
     topics: m.topics || [],
     people: m.people || [],
@@ -353,7 +355,7 @@ export function toolsFor(tiers, ctx = {}, { writable = true } = {}) {
       name: "propose_context",
       action: "write",
       summary: "Propose a context",
-      description: "Suggest a new context: a kind of work with a start pack of its own, for example a workplace, a hobby or a trip. It is saved as a proposal; the user confirms or changes it on the Settings page, and until then it is not listed or used. Propose one only when the user asks for it or agrees.",
+      description: "Suggest a new context: a kind of work with a start pack of its own, for example a workplace, a hobby or a trip. It is saved as a proposal; the user confirms or changes it on the Contexts page, and until then it is not listed or used. Propose one only when the user asks for it or agrees.",
       schema: {
         type: "object",
         required: ["name"],

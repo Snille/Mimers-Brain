@@ -13,13 +13,13 @@
 //   - `metadata.contexts` names it. The reader sets this in the editor; it is a
 //     pin into that context, whatever the memory's kind. Like `pinned`, it is
 //     never taken from an agent's capture (see captureThought in lib.mjs).
-//   - its `project` is one of the context's projects. Then only what would
+//   - a project of it is one of the context's projects. Then only what would
 //     have been in the digest anyway (a preference, a profile, a pin) moves
 //     from the base to the context.
 // Either way it leaves the base, so it is read only where it applies.
 //
 // Contexts live in app_settings, beside the media sources. One made on the
-// Settings page is confirmed at once. One a model proposes (propose_context,
+// Contexts page is confirmed at once. One a model proposes (propose_context,
 // full listener only) waits for the reader, because its instruction would
 // otherwise be an agent's words read as the user's by every later session.
 // Only confirmed contexts are listed, used, or take memories out of the base.
@@ -52,7 +52,7 @@ const shape = (id, c) => ({
 });
 
 // How many memories each context holds, counted with the same rule the digest
-// uses, so the Settings card shows what a model would get.
+// uses, so the Contexts page shows what a model would get.
 async function counts(tiers, contexts) {
   const out = {};
   for (const c of contexts) {
@@ -80,7 +80,7 @@ export async function getContext(id) {
   return c ? shape(id, c) : null;
 }
 
-// One save path for the Settings card and propose_context. `by` is the client
+// One save path for the Contexts page and propose_context. `by` is the client
 // for a proposal; a proposal never overwrites a context that exists, and never
 // confirms itself.
 export async function saveContext({ id, name, description, instruction, projects } = {}, { proposed = false, by = "" } = {}) {
@@ -99,7 +99,7 @@ export async function saveContext({ id, name, description, instruction, projects
   let contextId = id && existing ? id : slug(id || label);
   if (!CONTEXT_ID.test(contextId)) throw fail("The name must contain a letter or a digit");
   if (proposed) {
-    if (stored[contextId]) throw fail(`A context "${contextId}" exists already; the user changes it on the Settings page`, 409);
+    if (stored[contextId]) throw fail(`A context "${contextId}" exists already; the user changes it on the Contexts page`, 409);
     entry.status = "proposed";
     entry.created_by = clean(by).slice(0, 80) || "agent";
   } else if (!existing) {

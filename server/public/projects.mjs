@@ -1,5 +1,6 @@
 // The projects that exist, as chips under a project field: the memory
-// editor's (one project) and a context's (several). The chosen ones are
+// editor's (one project, or several when Settings allows it) and a context's
+// (several). The chosen ones are
 // marked like a chosen filter on the Memories page, and a click chooses or
 // drops one. The input only adds a project that does not exist yet; the
 // chips save remembering how an old one was spelled, which is how
@@ -27,6 +28,25 @@ export function sortProjects(entries, mode) {
   if (mode === "alphaAsc") return sorted.sort(alpha);
   if (mode === "alphaDesc") return sorted.sort((a, b) => alpha(b, a));
   return sorted.sort((a, b) => b[1] - a[1] || alpha(a, b));
+}
+
+// Settings -> Memory policy: may a memory belong to several projects?
+let multi = false;
+export const setMultiProjects = (value) => { multi = value === true; };
+
+// The projects of a memory that count, the first one first; the same rule as in
+// memory-model.mjs.
+export const projectsOf = (m) => [...new Set(
+  [m.project, ...(multi && Array.isArray(m.projects) ? m.projects : [])].filter(Boolean))];
+
+// A memory's own picker, and what it holds as the fields the memory stores.
+export function memoryProjects(input, box, chosenAtStart) {
+  const value = attachProjectToggles(input, box, chosenAtStart, { single: !multi });
+  if (!multi) return () => (value() ? { project: value() } : { project: "", projects: undefined });
+  return () => {
+    const projects = split(value()).filter(Boolean);
+    return { project: projects[0] || "", projects };
+  };
 }
 
 let known = null;

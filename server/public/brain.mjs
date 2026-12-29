@@ -17,7 +17,7 @@ export const LINK_TYPES = [
   { key: "similar", color: [110, 220, 255] },
   { key: "kind", color: [150, 150, 255], values: (n) => [n.kind] },
   { key: "task", color: [255, 120, 200], values: (n) => [n.task_status] },
-  { key: "project", color: [255, 190, 90], values: (n) => [n.project] },
+  { key: "project", color: [255, 190, 90], values: (n) => n.projects || [n.project] },
   { key: "topic", color: [120, 230, 150], values: (n) => n.topics || [] },
   { key: "person", color: [255, 120, 110], values: (n) => n.people || [] },
   { key: "system", color: [200, 150, 255], values: (n) => n.systems || [] },
@@ -242,7 +242,7 @@ export function regions(nodes, homes, k = Math.min(9, Math.max(4, Math.round(nod
   nodes.forEach((node, i) => {
     sizes[member[i]]++;
     const seen = new Set();
-    for (const value of [...(node.topics || []), ...(node.systems || []), node.project]) {
+    for (const value of [...(node.topics || []), ...(node.systems || []), ...(node.projects || [node.project])]) {
       const key = labelKey(value);
       if (!key || VAGUE.has(key) || seen.has(key)) continue;
       seen.add(key);

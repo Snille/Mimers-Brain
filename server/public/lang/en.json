@@ -782,6 +782,10 @@
     "saved": "Saved."
   },
   "memoryPolicy": {
+    "projectsTitle": "Projects per memory",
+    "projectsLabel": "Allow several projects per memory",
+    "projectsWhy": "Why this is off by default: a memory used to be able to belong to several projects, and then a search returned too many memories. The project says who owns the knowledge, so one is usually enough. Use topics and systems for everything else a memory is about.",
+    "projectsDescription": "When it is off, a new memory gets the project you marked first in the sidebar. When it is on, it gets all the marked ones, and you can choose several in the editor. A model still proposes at most one. If you turn it off again, only the first project of each memory counts; the others are kept, and come back when you turn it on.",
     "limitTitle": "Longest memory",
     "limitDescription": "A memory must be shorter than this many characters. Longer text is split into several memories. A longer memory gives less precise search hits and takes more room in the start pack. The default is {default}. Memories that already exist do not change when you lower the limit. They only have to be shortened when someone next edits the text. Reload the page after you save.",
     "limitLabel": "Characters ({min}–{max})",
@@ -909,7 +913,7 @@
     "fetchError": "Could not read the contexts:",
     "editorTitle": "Contexts",
     "editorHint": "A memory in a context is in that start pack, not in the base one.",
-    "editorNone": "There are no contexts. Add them under Settings.",
+    "editorNone": "There are no contexts. Add them on the Contexts page.",
     "tagHint": "In the context {name}",
     "tagHint_in": "In the start pack of {name}. A model gets this memory when it chooses this context.",
     "tagHint_full": "In the context {name}, but its start pack is full. A model finds this memory only by search. Pin it to put it before others.",
@@ -922,7 +926,7 @@
     "newHint": "Create a memory in this context",
     "empty": "No memories in this context yet.",
     "cut": "The newest {shown} of {total} are shown. Open Memories and filter on the context to search in it.",
-    "none": "There are no contexts yet. Add them under Settings.",
+    "none": "There are no contexts yet.",
     "select": "Stand on {name}: a new memory goes into it",
     "collapse": "Fold {name}",
     "expand": "Unfold {name}",
